@@ -217,7 +217,11 @@ def cmd_liste(gh, a):
     elif not a.alle:
         issues = [i for i in issues if stand(i) != GELOEST]
     for i in issues:
-        print(f"#{i['number']} | {stand(i)} | {i['title']} | geändert {i['updated_at'][:10]}")
+        zeile = f"#{i['number']} | {stand(i)} | {i['title']} | geändert {i['updated_at'][:10]}"
+        if stand(i) != GELOEST and i.get("comments"):
+            t = typ(gh.alle(f"/issues/{i['number']}/comments")[-1]["body"])
+            zeile += f" | zuletzt: {TYPEN[t][1] if t else 'Kommentar direkt auf GitHub'}"
+        print(zeile)
     if not issues:
         print("Keine Anforderungen gefunden.")
 

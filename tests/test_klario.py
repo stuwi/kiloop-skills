@@ -51,6 +51,7 @@ class Klario(unittest.TestCase):
         self.ruf("fragen", "1", text="Welche?")
         self.assertEqual(self.stand(), ["Eigenes", "Rückfrage"])
         self.ruf("antworten", "1", text="Alle")
+        self.assertIn("zuletzt: Antwort des Kunden", self.ruf("liste"))
         self.assertEqual(self.stand(), ["Eigenes", "Neue Anforderung"])
         self.ruf("uebernehmen", "1")
         self.ruf("fragen", "1", text="Farbe?")

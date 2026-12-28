@@ -64,6 +64,7 @@ def neuer_server(port=0):
                     return seite(c.comments[nr])
                 k = {"body": d["body"], "user": {"login": "test"}, "created_at": ZEIT}
                 c.comments[nr].append(k)
+                c.issues[nr]["comments"] = len(c.comments[nr])
                 return self.antwort(k, 201)
             if m == "PATCH":
                 if "labels" in d:
