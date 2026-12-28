@@ -70,6 +70,7 @@ Als [Rolle] möchte ich [Ziel], damit [Nutzen].
 - [ ] Aus «Fertig, wenn» der Anforderung, prüfbar formuliert
 
 ## Hinweise zur Umsetzung
+Stelle in der Dokumentation aus «Betrifft», falls vorhanden.
 Betroffene Stellen im Code, Annahmen, Abgrenzung
 ```
 
@@ -125,7 +126,7 @@ Schreib dann zwei bis fünf Sätze an den Kunden: was jetzt möglich ist, wo er 
 python3 scripts/klario.py geloest 12 --datei /tmp/loesung.md
 ```
 
-Der Befehl setzt «Gelöst» und schliesst die Anforderung. Hat sich für den Kunden die Bedienung geändert und liegt im Dokumentationsrepo eine Dokumentation dazu, schlag dem Entwickler die nötige Anpassung vor. Jede neue Anforderung wird gegen diese Dokumentation geprüft. Ist sie veraltet, meldet der Abgleich falsche Widersprüche.
+Der Befehl setzt «Gelöst» und schliesst die Anforderung. Hat sich für den Kunden die Bedienung geändert und liegt im Dokumentationsrepo eine Dokumentation dazu, schlag dem Entwickler die nötige Anpassung vor, an der Stelle aus «Betrifft» und passend zur bestehenden Gliederung. Jede neue Anforderung wird gegen diese Dokumentation geprüft. Ist sie veraltet, meldet der Abgleich falsche Widersprüche.
 
 ## Regeln für den Verlauf
 

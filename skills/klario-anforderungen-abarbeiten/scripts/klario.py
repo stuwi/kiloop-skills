@@ -20,6 +20,7 @@ import sys
 import tempfile
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ENTSCHEID, NEU, RUECKFRAGE, IN_ARBEIT, GELOEST, ZURUECK = (
@@ -244,12 +245,16 @@ def cmd_wissen(gh, a):
 
     ziel = Path(tempfile.mkdtemp(prefix="klario-wissen-")).resolve()
     print(f"Ordner: {ziel}\n\nDokumentation:")
-    for x in dateien:
-        datei = (ziel / "dokumentation" / x["path"]).resolve()
+    pfade = [(ziel / "dokumentation" / x["path"]).resolve() for x in dateien]
+    for x, datei in zip(dateien, pfade):
         if ziel not in datei.parents:
             raise Fehler(f"Unerlaubter Dateipfad im Repo: {x['path']}")
+    # Gleichzeitig laden, denn ein Baum aus Modulen und Epics hat schnell Hunderte Dateien.
+    with ThreadPoolExecutor(8) as pool:
+        inhalte = list(pool.map(
+            lambda x: base64.b64decode(gh.ruf("GET", f"/git/blobs/{x['sha']}")["content"]), dateien))
+    for x, datei, inhalt in zip(dateien, pfade, inhalte):
         datei.parent.mkdir(parents=True, exist_ok=True)
-        inhalt = base64.b64decode(gh.ruf("GET", f"/git/blobs/{x['sha']}")["content"])
         datei.write_bytes(inhalt)
         print(f"  dokumentation/{x['path']} ({len(inhalt)} Zeichen)")
     if not dateien:

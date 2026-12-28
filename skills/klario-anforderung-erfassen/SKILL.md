@@ -120,6 +120,8 @@ python3 scripts/klario.py wissen
 
 Der Befehl legt die Dokumentation und alle Anforderungen mit Verlauf in einen temporären Ordner und listet sie auf. Lade sie beim ersten Bedarf, und danach neu, wenn du selbst etwas gespeichert hast oder das Gespräch länger unterbrochen war. Such darin nach dem Thema, auch mit verwandten Begriffen (Rechnung, Beleg, Export), und lies die Treffer ganz. Ist das Wissen klein, lies alles. Titel allein genügen nicht, denn Widersprüche stecken oft in Rollen, Regeln und Ausnahmen.
 
+**Ordnerbaum nutzen:** Oft ist die Dokumentation nach Modulen, Epics, Sub-Epics und Funktionen gegliedert. Die Liste der Pfade ist dann dein Inhaltsverzeichnis. Such zuerst die Stelle, an die das Anliegen gehört, und lies dort auch die Dateien der Ebenen darüber, denn Regeln eines Moduls gelten für alles darunter. Such danach im ganzen Baum nach den Begriffen, weil Widersprüche oft in einem anderen Modul liegen. Eine Regel aus einem anderen Modul gilt hier nur, wenn sie das sagt. Betrifft sie dieselben Daten, nenn sie trotzdem im Abgleich.
+
 **Was gerade gilt:** Zum selben Punkt zählt die neueste Aussage. Entscheide und Kommentare gehen dem ursprünglichen Text vor. Gelöste Anforderungen, die neuer sind als die Dokumentation, gelten auch dann, wenn die Dokumentation noch das Alte sagt. Was ausdrücklich ersetzt oder zurückgezogen wurde, zählt nicht mehr.
 
 Danach gilt diese Regel:
@@ -131,7 +133,7 @@ Danach gilt diese Regel:
 | **3. Mit Bestehendem nicht vereinbar** | Zuerst mit dem Kunden lösen, erst dann aufnehmen |
 | **4. Nicht klar, wie es gemeint ist** | Im Chat nachfragen, bevor du etwas aufnimmst |
 
-Kläre Fall 4 immer zuerst, denn ob etwas passt, zeigt sich erst, wenn klar ist, was gemeint ist.
+Kläre Fall 4 immer zuerst, denn ob etwas passt, zeigt sich erst, wenn klar ist, was gemeint ist. Typisch: Der Kunde sagt «ich möchte … sehen», und eine Regel schränkt das nach Rollen ein. Dann ist offen, für wen es gelten soll.
 
 **Fall 2 oder 3?** Frag dich, ob der Entwickler weiss, was er bauen soll, wenn er das Neue einfach vorgehen lässt:
 
@@ -168,6 +170,9 @@ Was stattdessen passieren soll.
 
 ## Fertig, wenn
 - Beobachtbares Ergebnis aus Sicht des Kunden
+
+## Betrifft
+Stelle in der Dokumentation, zum Beispiel «Verkauf > Rechnungen > Export». Nur wenn sie gegliedert ist.
 
 ## Wichtigkeit
 Nur wenn der Kunde etwas dazu gesagt hat, zum Beispiel ein Datum.
