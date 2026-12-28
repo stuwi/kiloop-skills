@@ -168,6 +168,14 @@ class Klario(unittest.TestCase):
         self.assertNotIn("Alte", aus)
         self.assertNotIn("#1 ", aus)
 
+    def test_liste_zeigt_info(self):
+        self.erfasse()
+        self.assertNotIn("mit Info", self.ruf("liste"))
+        self.ruf("erfassen", "--titel", "B", text="## Abgleich\n**Info:** Widerspricht #1.")
+        self.assertEqual(self.ruf("liste").count("mit Info"), 1)
+        self.ruf("antworten", "1", text="**Info:** Ersetzt den Text oben.")
+        self.assertEqual(self.ruf("liste").count("mit Info"), 2)
+
     def test_beigelegte_konfiguration(self):
         with tempfile.TemporaryDirectory() as ordner:
             kopie = Path(ordner) / "skill"

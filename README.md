@@ -17,8 +17,12 @@ Der Kunde kann jederzeit nach Funktionen, Prozessen und Menüpunkten fragen. Der
 
 Vor dem Übermitteln prüft der Kunden-Skill jede Anforderung gegen die Dokumentation und alle früheren Anforderungen im Dokumentationsrepo.
 
-- **Meinung geändert** (A, dann B, dann wieder A): in Ordnung, das Neueste gilt.
-- **Widerspruch** (zwei Vorgaben, die nebeneinander gelten sollen, aber nicht können): Der Kunde entscheidet. Bis dahin steht die Anforderung auf «Entscheid offen» und geht nicht an den Entwickler.
+| Fall | Folge |
+| --- | --- |
+| Neu und passt | Wird sofort aufgenommen |
+| Widerspricht Früherem, ist aber umsetzbar | Wird aufgenommen, mit einer sichtbaren Info |
+| Mit Bestehendem nicht vereinbar | Der Kunde löst es zuerst. Bis dahin höchstens «Entscheid offen», nicht beim Entwickler |
+| Nicht klar, wie es gemeint ist | Der Skill fragt im Chat nach, bevor er etwas aufnimmt |
 
 ### Was als Wissen zählt
 

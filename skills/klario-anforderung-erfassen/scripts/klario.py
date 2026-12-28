@@ -287,8 +287,12 @@ def cmd_liste(gh, a):
         issues = [i for i in issues if stand(i) not in ERLEDIGT]
     for i in issues:
         zeile = f"#{i['number']} | {stand(i)} | {i['title']} | geändert {i['updated_at'][:10]}"
-        if stand(i) not in ERLEDIGT and i.get("comments"):
-            t = typ(gh.alle(f"/issues/{i['number']}/comments")[-1]["body"])
+        verlauf = (gh.alle(f"/issues/{i['number']}/comments")
+                   if stand(i) not in ERLEDIGT and i.get("comments") else [])
+        if any("**Info:**" in (x["body"] or "") for x in [i, *verlauf]):
+            zeile += " | mit Info zu Widerspruch"
+        if verlauf:
+            t = typ(verlauf[-1]["body"])
             zeile += f" | zuletzt: {TYPEN[t][1] if t else 'Kommentar direkt auf GitHub'}"
         print(zeile)
     if not issues:

@@ -38,8 +38,9 @@ Lies mit `zeigen 12` die Anforderung samt Verlauf und sieh dir den betroffenen C
 
 Der Kunden-Skill hat diesen Abgleich schon gemacht, das Ergebnis steht unter «Abgleich». Du siehst zusätzlich den Code und die laufenden Stories. Fehlt der Abschnitt, wurde die Anforderung am Skill vorbei erfasst, und die Prüfung liegt ganz bei dir.
 
-- Zum selben Punkt gilt die neueste Aussage, und Entscheide gehen dem ursprünglichen Text vor. Zurückgezogenes zählt nicht. Will der Kunde etwas wieder anders als früher, ist das kein Widerspruch.
-- Schliessen sich zwei Vorgaben aus, die nebeneinander gelten sollen, entscheide das nicht selbst und auch nicht im Code. Stell eine Rückfrage (3b), die beide Vorgaben und die möglichen Wege nennt.
+- Steht unter «Abgleich» eine **Info**, widerspricht die Anforderung etwas Früherem, ist aber umsetzbar und freigegeben. Das Neue gilt. Nenn die Info dem Entwickler und übernimm sie in die Story, damit das Alte im Code auch wirklich wegfällt.
+- Zum selben Punkt gilt die neueste Aussage, und Entscheide gehen dem ursprünglichen Text vor. Zurückgezogenes zählt nicht. Will der Kunde etwas wieder anders als früher, ist das kein Hindernis.
+- Sind zwei Vorgaben nicht vereinbar, die beide weiter gelten sollen, entscheide das nicht selbst und auch nicht im Code. Stell eine Rückfrage (3b), die beide Vorgaben und die möglichen Wege nennt.
 - Ersetzt die Anforderung eine frühere, die noch in Arbeit ist, sag es dem Entwickler, damit die alte Story angepasst oder beendet wird.
 
 Empfiehl dann einen Weg:

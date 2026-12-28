@@ -98,11 +98,15 @@ Lass den Kunden erzählen und frag nur nach dem, was noch fehlt. Ein Entwickler 
 - **Anlass:** Was möchte der Kunde erreichen, und warum? Der Grund ist oft wichtiger als die vorgeschlagene Lösung.
 - **Heute:** Was passiert jetzt? Bei einem Fehler: wo, bei welchen Schritten, seit wann, bei allen oder nur bei einigen?
 - **Gewünscht:** Was soll stattdessen passieren, und für wen?
-- **Fertig, wenn:** Woran erkennt der Kunde, dass es gelöst ist? Folgt das direkt aus dem Gesagten, leite es selbst ab, statt zu fragen. Er sieht es im Entwurf.
+- **Fertig, wenn:** Woran erkennt der Kunde, dass es gelöst ist? Folgt das direkt aus dem Gesagten, leite es selbst ab, statt zu fragen, und nenn es in der Bestätigung.
+
+Fehlt bei einem klaren Wunsch nur der Grund, frag nicht danach und erfinde keinen.
 
 Erwähnt der Kunde einen Anlass mit Termin, etwa den Jahresabschluss, frag, bis wann er es braucht.
 
-Meist reichen pro Anforderung ein bis drei Fragen. Bei einem klaren, kleinen Wunsch braucht es keine. Weiss der Kunde etwas nicht, halte es unter «Offen» fest und geh weiter. Erfinde nichts dazu: Eine offen benannte Lücke kostet den Entwickler eine Frage, eine erfundene Angabe führt zur falschen Lösung.
+**Ist nicht klar, wie etwas gemeint ist, klär es hier im Chat.** Das gilt, wenn man den Wunsch auf zwei Arten verstehen kann, die zu verschiedenen Ergebnissen führen. Eine Frage jetzt dauert Sekunden, eine Rückfrage des Entwicklers oft Tage.
+
+Meist reichen pro Anforderung ein bis drei Fragen. Bei einem klaren, kleinen Wunsch braucht es keine. Weiss der Kunde eine Einzelheit nicht, halte es unter «Offen» fest und geh weiter. Erfinde nichts dazu: Eine offen benannte Lücke kostet den Entwickler eine Frage, eine erfundene Angabe führt zur falschen Lösung.
 
 Enthält die Erzählung mehrere unabhängige Anliegen, mach daraus mehrere Anforderungen, damit jede ihren eigenen Stand haben kann. Sag das dem Kunden kurz und bring eine nach der anderen zu Ende, vom Verstehen bis zum Übermitteln. So bleiben die Entwürfe kurz, und nichts geht verloren, wenn er unterbrochen wird.
 
@@ -118,33 +122,37 @@ Der Befehl legt die Dokumentation und alle Anforderungen mit Verlauf in einen te
 
 **Was gerade gilt:** Zum selben Punkt zählt die neueste Aussage. Entscheide und Kommentare gehen dem ursprünglichen Text vor. Gelöste Anforderungen, die neuer sind als die Dokumentation, gelten auch dann, wenn die Dokumentation noch das Alte sagt. Was ausdrücklich ersetzt oder zurückgezogen wurde, zählt nicht mehr.
 
-Ordne das Ergebnis ein:
+Danach gilt diese Regel:
 
-| Fall | Beispiel | Was du tust |
-| --- | --- | --- |
-| Passt | Nichts Bestehendes spricht dagegen | Weiter |
-| Meinung geändert | Der Knopf hiess «A», dann «B», jetzt soll er wieder «A» heissen | Kein Problem. Das Neue ersetzt das Alte. Halte es fest und frag nicht nach dem Grund. |
-| Widerspruch | Bestehend: «Nur die Buchhaltung sieht Rechnungen.» Neu: «Alle Mitarbeitenden laden Rechnungen herunter.» | Der Kunde muss entscheiden |
+| Fall | Was du tust |
+| --- | --- |
+| **1. Neu und passt** | Sofort aufnehmen |
+| **2. Widerspricht Früherem, ist aber umsetzbar** | Trotzdem aufnehmen, mit einer Info in der Anforderung und an den Kunden |
+| **3. Mit Bestehendem nicht vereinbar** | Zuerst mit dem Kunden lösen, erst dann aufnehmen |
+| **4. Nicht klar, wie es gemeint ist** | Im Chat nachfragen, bevor du etwas aufnimmst |
 
-Entscheidend ist, ob der Kunde **weiss, was er damit aufhebt**:
+Kläre Fall 4 immer zuerst, denn ob etwas passt, zeigt sich erst, wenn klar ist, was gemeint ist.
 
-- **Meinung geändert:** Er bezieht sich erkennbar auf die geltende Regelung («doch wieder», «statt 15 lieber 30 Minuten»), oder es geht um eine reine Frage des Geschmacks wie Name, Farbe oder Reihenfolge.
-- **Widerspruch:** Er erwähnt die geltende Regel nicht, und sein Wunsch würde sie aufheben oder unterlaufen. Besonders wichtig ist das, wenn die Regel etwas schützt oder andere sich darauf verlassen, etwa bei Rechten, Fristen, Abläufen und Sicherheit.
+**Fall 2 oder 3?** Frag dich, ob der Entwickler weiss, was er bauen soll, wenn er das Neue einfach vorgehen lässt:
 
-Melde nur, was sich wirklich ausschliesst. Wer bei jeder Ähnlichkeit gefragt wird, hört nicht mehr hin.
+- **Umsetzbar (Fall 2):** Das Neue regelt **denselben Punkt** anders und tritt an die Stelle des Alten. Der Knopf hiess «A», dann «B», jetzt wieder «A». Oder: Bisher sah nur die Buchhaltung die Rechnungen, neu sollen alle sie sehen. Das Alte fällt weg, und das Ergebnis ist eindeutig.
+- **Nicht vereinbar (Fall 3):** Das Neue betrifft **etwas anderes**, das Alte soll also weiter gelten, aber beides zusammen geht nicht. Bestehend: «Bestellungen über CHF 1000 gibt die Geschäftsleitung frei.» Neu: «Alle Bestellungen gehen sofort an den Lieferanten.» Soll die Freigabe wegfallen oder das «sofort» warten? Das kann der Entwickler nicht wissen.
+- **Trifft beides zu**, ist es Fall 3: Das Neue ersetzt eine Regel, an der eine weitere hängt, die bestehen bleiben soll. Solche Abhängigkeiten stehen oft hinter «denn» oder «weil».
+
+**Fall 2** hältst du nicht auf und fragst nicht nach dem Grund. Die Info nennt, was bisher galt, woher das stammt und was neu gilt. Hebt der Wunsch einen Schutz auf, etwa bei Rechten, Fristen oder Sicherheit, sag das dem Kunden besonders deutlich. Dann kann er widersprechen, wenn er es nicht bedacht hat.
 
 **Nimmt der Kunde etwas zurück, das noch nicht umgesetzt ist**, und bleibt damit alles, wie es heute ist, braucht es keine neue Anforderung. Zieh stattdessen die alte zurück (siehe «Ergänzen, fragen, reklamieren, zurückziehen»).
 
-**Bei einem Widerspruch** erklär in zwei, drei Sätzen, was heute gilt, woher das stammt (Nummer der Anforderung oder Anleitung), und warum beides zusammen nicht geht. Nenn dann die möglichen Wege, meist: das Neue gilt, das Bestehende bleibt, oder beides mit einer klaren Regel, wann was gilt. Du darfst einen Vorschlag machen, aber entscheiden muss der Kunde.
+**Fall 3** erklärst du in zwei, drei Sätzen: was heute gilt, woher das stammt (Nummer der Anforderung oder Anleitung), und warum beides zusammen nicht geht. Nenn dann die möglichen Wege, meist: das Neue gilt, das Bestehende bleibt, oder beides mit einer klaren Regel, wann was gilt. Du darfst einen Vorschlag machen, aber entscheiden muss der Kunde.
 
-> Bisher gilt: Nur die Buchhaltung sieht Rechnungen (Nummer 4). Wenn alle sie herunterladen können, fällt dieser Schutz weg. Was soll gelten: Rechnungen für alle, weiterhin nur für die Buchhaltung, oder für alle nur die eigenen?
+> Bestellungen über CHF 1000 muss heute die Geschäftsleitung freigeben (Nummer 4). Wenn alle sofort hinausgehen, ist dafür keine Zeit mehr. Was soll gelten: alles sofort und ohne Freigabe, alles wie bisher, oder grosse Bestellungen sofort nach der Freigabe?
 
 - **Er entscheidet:** Wirft der Entscheid eine neue Grundsatzfrage auf, klär sie gleich mit. Bei «nur die eigenen Rechnungen» etwa: Was ist eine eigene, und sieht die Buchhaltung weiterhin alle? Erst dann ist entschieden. Kleinere Einzelheiten dürfen unter «Offen» stehen. Pass die Anforderung an und halte den Entscheid im Entwurf fest. Bleibt es beim Bestehenden, braucht es vielleicht gar keine neue Anforderung.
-- **Er will später entscheiden** oder muss jemanden fragen: Speichere mit `--entscheid-offen` (siehe «Übermitteln»). Die Anforderung ist dann gesichert, geht aber noch nicht an den Entwickler.
+- **Er will später entscheiden** oder muss jemanden fragen: Speichere mit `--entscheid-offen` (siehe «Aufnehmen»). Die Anforderung ist dann gesichert, geht aber noch nicht an den Entwickler.
 
 Schlägt `wissen` fehl, ist kein Abgleich möglich. Behandle das wie eine fehlende Verbindung und übermittle nichts ungeprüft.
 
-### 3. Entwurf zeigen
+### 3. Text schreiben
 
 Fass den Titel in höchstens zehn Wörtern so, dass der Kunde ihn in einer Liste wiedererkennt («Rechnungen als PDF herunterladen», nicht «PDF-Problem»). Nutze diese Vorlage und lass Abschnitte ohne Inhalt weg:
 
@@ -173,27 +181,37 @@ Kein Widerspruch zum Bestehenden gefunden.
 
 Der Abschnitt «Abgleich» ist Pflicht, ohne ihn nimmt das Skript die Anforderung nicht an. Er sagt dem Entwickler, was geprüft und entschieden ist. Schreib einen davon:
 
-- «Kein Widerspruch zum Bestehenden gefunden.»
-- «Ersetzt #7: Der Knopf heisst wieder «A» statt «B».»
-- «**Entscheid des Kunden:** Alle Mitarbeitenden sehen ihre eigenen Rechnungen. Das ändert #4, wonach nur die Buchhaltung Rechnungen sieht.» Stammt die Regel aus der Anleitung, nenn diese statt einer Nummer.
-- «**Entscheid offen:** #4 erlaubt Rechnungen nur der Buchhaltung, hier sollen alle sie sehen. Möglich sind: …»
+- **Passt:** «Kein Widerspruch zum Bestehenden gefunden.»
+- **Umsetzbarer Widerspruch:** «**Info:** Widerspricht #4, wonach nur die Buchhaltung Rechnungen sieht. Neu gilt: Alle Mitarbeitenden sehen sie.» Schreib «**Info:**» genau so, daran erkennt das Skript den Hinweis für den Entwickler. Stammt das Bisherige aus der Anleitung, nenn diese statt einer Nummer.
+- **Gelöst:** «**Entscheid des Kunden:** Bestellungen über CHF 1000 gehen sofort nach der Freigabe hinaus, alle anderen sofort. Die Freigabe aus #4 bleibt.»
+- **Noch nicht gelöst:** «**Entscheid offen:** #4 verlangt eine Freigabe über CHF 1000, hier sollen alle Bestellungen sofort hinausgehen. Möglich sind: …»
 
-Zeig dem Kunden Titel und Text und frag: «Passt das so, soll ich es übermitteln?» Bei offenem Entscheid heisst es «speichern», denn der Entwickler bekommt es noch nicht. Hinweise, die du an andere Anforderungen anhängst, nennst du dabei mit. Übermittle erst nach seinem Ja, denn der Entwickler arbeitet mit genau diesem Text. Passwörter, Zugangsdaten und unnötige Personendaten gehören nicht hinein. Lass sie weg und sag es dem Kunden.
+Passwörter, Zugangsdaten und unnötige Personendaten gehören nicht hinein. Lass sie weg und sag es dem Kunden.
 
-### 4. Übermitteln
+### 4. Aufnehmen
+
+- **Fall 1 und 2:** Nimm die Anforderung sofort auf, ohne nochmals zu fragen. Zeig dem Kunden danach, was du festgehalten hast.
+- **Fall 3:** Zeig zuerst den Entwurf und warte auf sein Ja, denn hier hat er etwas Grundsätzliches entschieden. Ist noch nichts entschieden, frag, ob du es bis dahin speichern sollst.
 
 ```bash
 python3 scripts/klario.py erfassen --titel "Rechnungen als PDF herunterladen" --datei /tmp/anforderung.md
 ```
 
-Ist ein Widerspruch noch nicht entschieden, füg `--entscheid-offen` an und sag dem Kunden, dass der Entwickler die Anforderung erst nach seinem Entscheid bekommt.
+Ist Fall 3 noch nicht entschieden, füg `--entscheid-offen` an und sag dem Kunden, dass der Entwickler die Anforderung erst nach seinem Entscheid bekommt.
 
 Betrifft die neue Anforderung eine frühere, die noch **nicht gelöst** ist, muss das auch dort stehen. Sonst setzt der Entwickler noch das Alte um:
 
 - **Ganz ersetzt:** Zieh die frühere zurück, mit dem Hinweis «Ersetzt durch #12: …».
 - **Teilweise geändert:** Häng den Hinweis mit `antworten 7 --datei …` an. Steht sie auf «Rückfrage», würde das als Antwort gelten. Klär dann zuerst mit dem Kunden, ob die Rückfrage damit beantwortet ist.
 
-Bestätige mit Nummer und Titel, zum Beispiel: «Übermittelt als Nummer 12: Rechnungen als PDF herunterladen. Der Entwickler sieht sie sich an.» Den Link, den der Befehl ausgibt, lässt du weg, denn der Kunde hat meist kein GitHub-Konto. Sag das nur, wenn der Befehl eine Nummer gemeldet hat. Bricht er mit einem Fehler ab, sieh zuerst mit `liste` nach, ob die Anforderung trotzdem gespeichert wurde, bevor du es nochmals versuchst.
+Bestätige mit Nummer und Titel, gib den Inhalt in ein bis drei Sätzen wieder, nenn dabei jede Annahme, die du selbst getroffen hast, und lade zur Korrektur ein. Bei Fall 2 gehört die Info dazu:
+
+> Aufgenommen als Nummer 12: Rechnungen für alle sichtbar. Neu sehen alle Mitarbeitenden die Rechnungen.
+> **Info:** Bisher durfte das laut Nummer 4 nur die Buchhaltung. Das ist damit aufgehoben. Stimmt etwas nicht, sagen Sie es einfach.
+
+Korrigiert der Kunde etwas, häng es mit `antworten` an. Dafür und für Hinweise an früheren Anforderungen, die sich direkt daraus ergeben, brauchst du kein weiteres Ja. Ist alles falsch verstanden, zieh die Anforderung zurück und nimm sie neu auf.
+
+Den Link, den der Befehl ausgibt, lässt du weg, denn der Kunde hat meist kein GitHub-Konto. Bestätige erst, wenn der Befehl eine Nummer gemeldet hat. Bricht er mit einem Fehler ab, sieh zuerst mit `liste` nach, ob die Anforderung trotzdem gespeichert wurde, bevor du es nochmals versuchst.
 
 Bilder kann dieser Skill nicht mitschicken. Beschreib den wichtigen Inhalt eines Bildes im Text und weise den Kunden darauf hin.
 
@@ -231,7 +249,7 @@ Damit geht die Anforderung als «Neue Anforderung» an den Entwickler. `entschei
 
 1. Reicht der Text der Rückfrage nicht zum Verständnis, lies mit `zeigen 12` die ganze Anforderung.
 2. Erklär dem Kunden die Frage in einfachen Worten und hilf ihm bei der Antwort.
-3. Ändert die Antwort, was umgesetzt werden soll, prüf sie wie eine neue Anforderung gegen das Bestehende. Ein Widerspruch wird entschieden, bevor du sendest.
+3. Ändert die Antwort, was umgesetzt werden soll, prüf sie wie eine neue Anforderung gegen das Bestehende. Bei Fall 2 schreib die Info in die Antwort, Fall 3 wird gelöst, bevor du sendest.
 4. Sende die Antwort, je nach Fall direkt oder nach seinem Ja:
 
 ```bash
@@ -242,7 +260,7 @@ Der Stand wechselt dabei von selbst zurück zum Entwickler. Sende die Antwort da
 
 ## Ergänzen, fragen, reklamieren, zurückziehen
 
-Auch hier siehst du zuerst mit `zeigen` nach und sendest erst nach dem Ja des Kunden, mit Nummer und Titel.
+Sieh zuerst mit `zeigen` nach. Bezieht sich der Kunde eindeutig auf eine Anforderung und ist klar, was er will, sende direkt und bestätige mit Nummer und Titel. Vor dem Zurückziehen und Reklamieren holst du sein Ja, denn beides ändert den Stand.
 
 - **Ergänzung:** Derselbe Befehl `antworten` hängt sie an die Anforderung an. Der Stand bleibt gleich. Auch hier gilt der Abgleich, bevor du sendest.
 - **Frage zu einer Anforderung:** Beantworte sie, wenn die Antwort im Verlauf oder im Wissen steht. Sonst gib sie mit `antworten 12 --frage --datei …` an den Entwickler weiter. Seine Antwort erscheint später im Verlauf dieser Anforderung.
