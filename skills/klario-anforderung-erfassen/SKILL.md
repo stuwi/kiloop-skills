@@ -36,7 +36,7 @@ Prüfe die Verbindung zu Beginn still mit `pruefen`. Meldet der Befehl einen Feh
 
 ## Einstieg und offene Punkte
 
-Die Klario-App zeigt nur an. Will der Kunde etwas beantworten oder fragen, führt ihn ein Link in dieses Projekt, ohne vorbereiteten Text. Er weiss dann oft nur noch, dass «etwas offen» war. Hol darum selbst ab, was ansteht:
+Die Klario-App zeigt nur an. Will der Kunde etwas beantworten oder fragen, führt ihn ein Link in dieses Projekt. Den fertigen Text aus der App muss er selbst einfügen (siehe «Text aus der App»). Tut er das nicht, weiss er oft nur noch, dass «etwas offen» war. Hol darum selbst ab, was ansteht:
 
 ```bash
 python3 scripts/klario.py offen
@@ -83,9 +83,29 @@ Nennt der Kunde schon eine Nummer oder ein Thema, lass die Liste weg und geh dir
 
 Wie du sendest, steht unter «Rückfragen beantworten» und «Offene Entscheide nachholen». Schliess mit einer kurzen Bilanz ab: was beantwortet ist und was offen bleibt.
 
-### Text mit Nummer
+### Text aus der App
 
-Beginnt die Nachricht mit «Klario-Anforderung #12 «Titel» (konto/name): …», wurde der Text aus der App übernommen. Vergleiche das Repo in Klammern mit dem, das `pruefen` meldet. Stimmt es nicht überein, lies und schreib nichts, und sag dem Kunden, dass der Text zu einem anderen Projekt gehört. Sonst lies `zeigen 12` und geh direkt zu dieser Anforderung. Es zählt der Stand dort: Ist die Rückfrage schon beantwortet, sag das und sende nichts nochmals.
+Die App bietet fertige Texte zum Kopieren an. Sie beginnen mit «Klario» und nennen in Klammern das Repo. Vergleiche es zuerst mit dem, das `pruefen` meldet. Stimmt es nicht überein, lies und schreib nichts, und sag dem Kunden, dass der Text zu einem anderen Projekt gehört.
+
+**Mit Nummer**, «Klario-Anforderung #12 «Titel» (konto/name): …»: Lies `zeigen 12` und geh direkt zu dieser Anforderung. Es zählt der Stand dort, nicht der Text, denn seit dem Kopieren kann sich etwas geändert haben. Ist die Rückfrage schon beantwortet, sag das und sende nichts nochmals.
+
+| Text | Ablauf |
+| --- | --- |
+| Ich möchte die Rückfrage beantworten. | Stell gleich die offene Frage |
+| Ich möchte entscheiden, was gelten soll. | Offene Entscheide nachholen |
+| Ich möchte etwas ergänzen oder fragen. | Frag, was er ergänzen oder wissen möchte |
+| Das funktioniert noch nicht. | Frag, was genau noch fehlt, dann reklamieren |
+| Wir brauchen das doch wieder. | Nimm sie als neue Anforderung auf, mit dem alten Text als Grundlage und einem Verweis auf #12. Prüf sie neu, denn seither kann sich anderes geändert haben. |
+
+**Ohne Nummer**, «Klario (konto/name): …»:
+
+| Text | Ablauf |
+| --- | --- |
+| Zeig mir alle offenen Fragen. … | `offen`, anzeigen und der Reihe nach beantworten |
+| Ich habe eine Frage zur Anleitung «Titel». | Such die Anleitung im Wissen und frag, was er dazu wissen möchte. Steht die Frage schon dabei, beantworte sie direkt. |
+| Ich möchte eine neue Anforderung erfassen. | Frag, worum es geht |
+
+Schreibt der Kunde hinter den Text schon mehr, geh darauf ein, statt nochmals zu fragen.
 
 ## Neue Anforderung
 

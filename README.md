@@ -70,11 +70,18 @@ Ordner `skills/klario-anforderungen-abarbeiten` nach `.claude/skills/` im Entwic
 
 Die App ist nur zum Lesen da. Für alles andere öffnet ein Link das Claude-Projekt des Kunden. Ein vorbereiteter Text lässt sich dabei nicht mitgeben (von stuwi getestet). Darum holt der Skill dort selbst alles ab, was auf den Kunden wartet, zeigt es einheitlich an und führt durch die Antworten. Der Kunde schreibt zum Beispiel «offene Fragen».
 
-Will die App den Kunden direkt zu einer bestimmten Anforderung führen, kann sie diesen Text zum Kopieren anbieten:
+Zusätzlich bietet die App vor jedem Link einen fertigen Text zum Kopieren an. Damit landet der Kunde direkt an der richtigen Stelle. In der Klammer steht das Dokumentationsrepo, damit nichts ins falsche Projekt geschrieben wird.
 
-```text
-Klario-Anforderung #12 «Titel» (konto/name): Ich möchte die Rückfrage beantworten.
-```
+| Anlass | Text |
+| --- | --- |
+| Rückfrage | `Klario-Anforderung #12 «Titel» (konto/name): Ich möchte die Rückfrage beantworten.` |
+| Entscheid offen | `Klario-Anforderung #12 «Titel» (konto/name): Ich möchte entscheiden, was gelten soll.` |
+| Neue Anforderung, In Arbeit | `Klario-Anforderung #12 «Titel» (konto/name): Ich möchte etwas ergänzen oder fragen.` |
+| Gelöst | `Klario-Anforderung #12 «Titel» (konto/name): Das funktioniert noch nicht.` |
+| Zurückgezogen | `Klario-Anforderung #12 «Titel» (konto/name): Wir brauchen das doch wieder.` |
+| Alles Offene | `Klario (konto/name): Zeig mir alle offenen Fragen. Ich möchte sie der Reihe nach beantworten.` |
+| Anleitung | `Klario (konto/name): Ich habe eine Frage zur Anleitung «Titel».` |
+| Neues | `Klario (konto/name): Ich möchte eine neue Anforderung erfassen.` |
 
 ## Format der Beiträge
 
