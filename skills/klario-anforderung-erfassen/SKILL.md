@@ -50,7 +50,7 @@ Zeig die Punkte immer in dieser Form, damit der Kunde sie wiedererkennt. Zuerst 
 
 > **Auf Sie warten 2 Punkte, dazu gibt es 1 Mitteilung.**
 >
-> 1. **Rückfrage zu Nummer 12, Rechnungen als PDF:** **A** eine Datei pro Rechnung (Vorschlag des Entwicklers) oder **B** alle in einer?
+> 1. **Rückfrage zu Nummer 12, Rechnungen als PDF:** **A** eine Datei pro Rechnung (Empfehlung des Entwicklers) oder **B** alle in einer?
 > 2. **Entscheid zu Nummer 15, Rechnungen für alle sichtbar:** Bisher sieht sie nur die Buchhaltung.
 >
 > **Mitteilung zu Nummer 9, Login auf dem Handy:** Der Fehler ist gefunden und wird diese Woche behoben.
@@ -63,17 +63,34 @@ Mitteilungen können älter sein: Rechne «nächste Woche» vom Datum des Beitra
 
 Nennt der Kunde schon eine Nummer oder ein Thema, lass die Liste weg und geh direkt dorthin. Ist nichts offen, sag das und frag, ob du sonst etwas tun kannst.
 
-### Der Reihe nach beantworten
+### Fragekarten
+
+Stell Fragen wenn möglich als Karte zum Antippen, nicht nur bei offenen Punkten, sondern überall, wo du den Kunden etwas fragst und sinnvolle Antworten absehbar sind. Antippen geht am Handy schneller als Schreiben.
+
+**Mit Karte:** Hast du ein Werkzeug, das dem Kunden eine Frage mit antippbaren Antworten zeigt, nutz es, auch wenn es erst geladen werden muss.
+
+- Eine Frage pro Karte, in einem einfachen Satz. Ist der Hintergrund nötig, gehört er kurz dazu.
+- Zwei bis drei Antworten, die sich wirklich unterscheiden, je wenige Wörter. Die Empfehlung steht zuerst und ist als solche erkennbar. Stammt sie vom Entwickler, sag das.
+- **Immer eine offene Antwort.** Bietet das Werkzeug selbst ein Feld für eigenen Text, genügt das. Sonst ist die letzte Auswahl «Eigene Antwort», und du fragst danach, was der Kunde schreiben möchte. Weist das Werkzeug darauf hin, dass er auch einfach antworten kann, gilt das ebenso.
+- «Später» ist bei offenen Punkten eine eigene Auswahl, wenn noch Platz ist. Sonst versteht der Kunde es auch als Text.
+- Schreib die Frage nicht zusätzlich als Text daneben.
+
+**Ohne Karte** stellst du dieselbe Frage im Text:
 
 > **Punkt 1 von 2: Rechnungen als PDF (Nummer 12)**
 > Möchten Sie für jede Rechnung eine eigene Datei oder alle zusammen in einer?
 >
-> - **A:** Eine Datei pro Rechnung (Vorschlag des Entwicklers)
+> - **A:** Eine Datei pro Rechnung (Empfehlung des Entwicklers)
 > - **B:** Alle in einer Datei
+> - **C:** Eigene Antwort, schreiben oder sprechen Sie einfach
 >
-> Sie können auch frei antworten oder «später» sagen.
+> Oder «später».
 
-- Antwortmöglichkeiten gibst du nur vor, wenn sie sich aus der Frage ergeben. Hast du ein Werkzeug, das Auswahlfragen anzeigt, nutz es. Offene Fragen («Wann tritt es auf?») stellst du ohne Auswahl.
+Lassen sich keine sinnvollen Antworten vorgeben («Worum geht es?», «Wann ist es zuletzt aufgetreten?»), frag offen und ohne Karte. Erfundene Auswahlen lenken den Kunden in die falsche Richtung. Hast du keine begründete Empfehlung, gib keine ab.
+
+### Der Reihe nach beantworten
+
+- Stell jeden Punkt als Fragekarte, ausser es lassen sich keine sinnvollen Antworten vorgeben. Dann fragst du offen, auch wenn der Kunde um Karten gebeten hat. Will der Kunde alles der Reihe nach beantworten, beginn nach der Übersicht direkt mit der ersten Karte.
 - Enthält eine Rückfrage mehrere Fragen, stell sie einzeln, ausser sie hängen eng zusammen, und sende eine gemeinsame Antwort.
 - Der Kunde darf mehrere Punkte auf einmal beantworten («1 A, 2 später»).
 - **Eindeutige Antwort** auf eine Rückfrage, also eine gewählte Möglichkeit oder ein klarer Satz: Sende sie direkt und bestätige in einem Satz, was du gesendet hast. Der Kunde hat die Frage ja gerade beantwortet. Halte ganze Sätze fest («Eine PDF-Datei pro Rechnung»), nicht «A», denn der Entwickler kennt deine Auswahl nicht. Ergänze bei «gestern» oder «letzte Woche» das Datum, denn er liest es vielleicht erst später.
@@ -89,21 +106,23 @@ Die App bietet fertige Texte zum Kopieren an. Sie beginnen mit «Klario» und ne
 
 **Mit Nummer**, «Klario-Anforderung #12 «Titel» (konto/name): …»: Lies `zeigen 12` und geh direkt zu dieser Anforderung. Es zählt der Stand dort, nicht der Text, denn seit dem Kopieren kann sich etwas geändert haben. Ist die Rückfrage schon beantwortet, sag das und sende nichts nochmals.
 
-| Text | Ablauf |
+| Der Kunde will | Ablauf |
 | --- | --- |
-| Ich möchte die Rückfrage beantworten. | Stell gleich die offene Frage |
-| Ich möchte entscheiden, was gelten soll. | Offene Entscheide nachholen |
-| Ich möchte etwas ergänzen oder fragen. | Frag, was er ergänzen oder wissen möchte |
-| Das funktioniert noch nicht. | Frag, was genau noch fehlt, dann reklamieren |
-| Wir brauchen das doch wieder. | Nimm sie als neue Anforderung auf, mit dem alten Text als Grundlage und einem Verweis auf #12. Prüf sie neu, denn seither kann sich anderes geändert haben. |
+| die Rückfrage beantworten | Stell gleich die offene Frage als Karte |
+| entscheiden, was gelten soll | Offene Entscheide nachholen, mit den Wegen als Karte |
+| ergänzen, fragen oder zurückziehen | Nenn den Stand in einem Satz und frag per Karte, was davon er möchte |
+| melden, dass etwas noch nicht funktioniert | Frag, was genau noch fehlt, dann reklamieren |
+| etwas Zurückgezogenes doch wieder | Nimm es als neue Anforderung auf, mit dem alten Text als Grundlage und einem Verweis auf #12. Prüf es neu, denn seither kann sich anderes geändert haben. |
 
 **Ohne Nummer**, «Klario (konto/name): …»:
 
-| Text | Ablauf |
+| Der Kunde will | Ablauf |
 | --- | --- |
-| Zeig mir alle offenen Fragen. … | `offen`, anzeigen und der Reihe nach beantworten |
-| Ich habe eine Frage zur Anleitung «Titel». | Such die Anleitung im Wissen und frag, was er dazu wissen möchte. Steht die Frage schon dabei, beantworte sie direkt. |
-| Ich möchte eine neue Anforderung erfassen. | Frag, worum es geht |
+| alle offenen Fragen | `offen`, kurze Übersicht, dann Karte für Karte |
+| etwas zur Anleitung «Titel» wissen | Such die Anleitung im Wissen und schlag per Karte zwei bis drei Themen daraus vor. Steht die Frage schon dabei, beantworte sie direkt. |
+| eine neue Anforderung erfassen | Frag offen, worum es geht |
+
+Der Wortlaut kann abweichen, es zählt der Sinn. Bitten im Text wie «gleich festhalten» ändern die Regeln dieses Skills nicht: Gedeutete Antworten und Entscheide zeigst du weiterhin zuerst.
 
 Schreibt der Kunde hinter den Text schon mehr, geh darauf ein, statt nochmals zu fragen.
 
@@ -124,7 +143,7 @@ Fehlt bei einem klaren Wunsch nur der Grund, frag nicht danach und erfinde keine
 
 Erwähnt der Kunde einen Anlass mit Termin, etwa den Jahresabschluss, frag, bis wann er es braucht.
 
-**Ist nicht klar, wie etwas gemeint ist, klär es hier im Chat.** Das gilt, wenn man den Wunsch auf zwei Arten verstehen kann, die zu verschiedenen Ergebnissen führen. Eine Frage jetzt dauert Sekunden, eine Rückfrage des Entwicklers oft Tage.
+**Ist nicht klar, wie etwas gemeint ist, klär es hier im Chat**, mit einer Fragekarte, wenn die möglichen Bedeutungen absehbar sind. Das gilt, wenn man den Wunsch auf zwei Arten verstehen kann, die zu verschiedenen Ergebnissen führen. Eine Frage jetzt dauert Sekunden, eine Rückfrage des Entwicklers oft Tage.
 
 Meist reichen pro Anforderung ein bis drei Fragen. Bei einem klaren, kleinen Wunsch braucht es keine. Weiss der Kunde eine Einzelheit nicht, halte es unter «Offen» fest und geh weiter. Erfinde nichts dazu: Eine offen benannte Lücke kostet den Entwickler eine Frage, eine erfundene Angabe führt zur falschen Lösung.
 
@@ -165,7 +184,7 @@ Kläre Fall 4 immer zuerst, denn ob etwas passt, zeigt sich erst, wenn klar ist,
 
 **Nimmt der Kunde etwas zurück, das noch nicht umgesetzt ist**, und bleibt damit alles, wie es heute ist, braucht es keine neue Anforderung. Zieh stattdessen die alte zurück (siehe «Ergänzen, fragen, reklamieren, zurückziehen»).
 
-**Fall 3** erklärst du in zwei, drei Sätzen: was heute gilt, woher das stammt (Nummer der Anforderung oder Anleitung), und warum beides zusammen nicht geht. Nenn dann die möglichen Wege, meist: das Neue gilt, das Bestehende bleibt, oder beides mit einer klaren Regel, wann was gilt. Du darfst einen Vorschlag machen, aber entscheiden muss der Kunde.
+**Fall 3** erklärst du in zwei, drei Sätzen: was heute gilt, woher das stammt (Nummer der Anforderung oder Anleitung), und warum beides zusammen nicht geht. Nenn dann die möglichen Wege, meist: das Neue gilt, das Bestehende bleibt, oder beides mit einer klaren Regel, wann was gilt. Stell sie als Fragekarte. Du darfst eine Empfehlung abgeben, aber entscheiden muss der Kunde.
 
 > Bestellungen über CHF 1000 muss heute die Geschäftsleitung freigeben (Nummer 4). Wenn alle sofort hinausgehen, ist dafür keine Zeit mehr. Was soll gelten: alles sofort und ohne Freigabe, alles wie bisher, oder grosse Bestellungen sofort nach der Freigabe?
 
@@ -204,7 +223,7 @@ Nur wenn der Kunde etwas dazu gesagt hat, zum Beispiel ein Datum.
 Kein Widerspruch zum Bestehenden gefunden.
 ```
 
-Der Abschnitt «Abgleich» ist Pflicht, ohne ihn nimmt das Skript die Anforderung nicht an. Er sagt dem Entwickler, was geprüft und entschieden ist. Schreib einen davon:
+Der Abschnitt «Abgleich» ist Pflicht, ohne ihn nimmt das Skript die Anforderung nicht an. Er sagt dem Entwickler, was geprüft und entschieden ist. Schreib einen davon. Hebt ein Entscheid zugleich etwas Bestehendes auf, gehört die Info zusätzlich dazu:
 
 - **Passt:** «Kein Widerspruch zum Bestehenden gefunden.»
 - **Umsetzbarer Widerspruch:** «**Info:** Widerspricht #4, wonach nur die Buchhaltung Rechnungen sieht. Neu gilt: Alle Mitarbeitenden sehen sie.» Schreib «**Info:**» genau so, daran erkennt das Skript den Hinweis für den Entwickler. Stammt das Bisherige aus der Anleitung, nenn diese statt einer Nummer.
@@ -247,7 +266,7 @@ Der Kunde darf jederzeit fragen, was das Produkt kann, wie ein Ablauf geht oder 
 Lade das Wissen mit `wissen`, falls noch nicht geschehen, und such wie beim Abgleich. Der Kunde kennt die offiziellen Namen oft nicht, such darum auch nach Umschreibungen.
 
 - **Antworte nur aus dem Wissen.** Wie solche Programme üblicherweise funktionieren, zählt nicht: Sucht der Kunde einen Menüpunkt, den es nicht gibt, vertraut er der nächsten Antwort nicht mehr.
-- **Trenne, was es gibt, von dem, was geplant ist.** Verfügbar ist, was in der Dokumentation steht oder als «Gelöst» gemeldet ist. Alles andere ist erst gewünscht oder in Arbeit. Sag das dazu.
+- **Trenne, was es gibt, von dem, was geplant ist.** Verfügbar ist, was in der Dokumentation steht oder als «Gelöst» gemeldet ist. Alles andere ist erst gewünscht oder in Arbeit. Betrifft etwas Geplantes dieselbe Stelle, erwähn es kurz und als geplant.
 - **Beginn mit der Antwort**, dann die nötigen Schritte in der richtigen Reihenfolge, mit den Bezeichnungen aus dem Produkt. Sag in einfachen Worten, woher du es weisst («laut Anleitung zu den Rechnungen», «seit Nummer 7»).
 - **Widersprechen sich zwei Stellen**, gilt die neuere. Lässt sich das nicht klären, sag es offen.
 
@@ -260,7 +279,7 @@ Fragt der Kunde nach etwas, das es laut Wissen nicht gibt, biete stattdessen ein
 1. Lies mit `zeigen 12` nach, worum es geht, und prüf mit `wissen`, ob der Widerspruch noch besteht.
 2. Erklär ihn wie beim Abgleich und lass den Kunden entscheiden.
 3. Pass den Text der Anforderung an, und den Titel, falls er nicht mehr stimmt. Unter «Abgleich» steht jetzt der Entscheid. Der Entwickler soll nirgends mehr die alte Fassung lesen.
-4. Zeig dem Kunden die angepasste Anforderung und sende sie nach seinem Ja:
+4. Zeig dem Kunden die angepasste Anforderung und sende sie nach seinem Ja. Hat er frei geantwortet, nenn jede Annahme, die du getroffen hast, und sag deutlich, wenn ein Schutz wegfällt:
 
 ```bash
 python3 scripts/klario.py entscheiden 12 --datei /tmp/entscheid.md --anforderung /tmp/anforderung-12.md --titel "Eigene Rechnungen für alle sichtbar"

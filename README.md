@@ -74,14 +74,16 @@ Zusätzlich bietet die App vor jedem Link einen fertigen Text zum Kopieren an. D
 
 | Anlass | Text |
 | --- | --- |
-| Rückfrage | `Klario-Anforderung #12 «Titel» (konto/name): Ich möchte die Rückfrage beantworten.` |
-| Entscheid offen | `Klario-Anforderung #12 «Titel» (konto/name): Ich möchte entscheiden, was gelten soll.` |
-| Neue Anforderung, In Arbeit | `Klario-Anforderung #12 «Titel» (konto/name): Ich möchte etwas ergänzen oder fragen.` |
-| Gelöst | `Klario-Anforderung #12 «Titel» (konto/name): Das funktioniert noch nicht.` |
-| Zurückgezogen | `Klario-Anforderung #12 «Titel» (konto/name): Wir brauchen das doch wieder.` |
-| Alles Offene | `Klario (konto/name): Zeig mir alle offenen Fragen. Ich möchte sie der Reihe nach beantworten.` |
-| Anleitung | `Klario (konto/name): Ich habe eine Frage zur Anleitung «Titel».` |
-| Neues | `Klario (konto/name): Ich möchte eine neue Anforderung erfassen.` |
+| Rückfrage | `Klario-Anforderung #12 «Titel» (konto/name): Stell mir die offene Rückfrage als Fragekarte zum Antippen: mit passenden Antworten, der Empfehlung zuerst und immer auch einer offenen Antwort. Halte meine Antwort gleich bei dieser Anforderung fest.` |
+| Entscheid offen | `Klario-Anforderung #12 «Titel» (konto/name): Erklär mir in zwei Sätzen, was nicht zusammenpasst, und lass mich per Fragekarte entscheiden: mit den möglichen Wegen, der Empfehlung zuerst und immer auch einer offenen Antwort. Zeig mir vor dem Speichern, was neu gilt.` |
+| Neue Anforderung, In Arbeit | `Klario-Anforderung #12 «Titel» (konto/name): Sag mir kurz, wo das steht, und frag mich per Fragekarte, ob ich etwas ergänzen, fragen oder zurückziehen möchte. Lass immer auch eine offene Antwort zu.` |
+| Gelöst | `Klario-Anforderung #12 «Titel» (konto/name): Das funktioniert noch nicht. Finde mit Fragekarten heraus, was genau fehlt, immer auch mit einer offenen Antwort. Melde es danach dem Entwickler.` |
+| Zurückgezogen | `Klario-Anforderung #12 «Titel» (konto/name): Wir brauchen das doch wieder. Prüf, was sich seither geändert hat, kläre Offenes mit Fragekarten, immer auch mit einer offenen Antwort, und nimm es als neue Anforderung auf.` |
+| Alles Offene | `Klario (konto/name): Hol alle offenen Fragen ab und führ mich Punkt für Punkt hindurch. Stell jede als Fragekarte zum Antippen: mit passenden Antworten, der Empfehlung zuerst und immer auch einer offenen Antwort. Halte jede Antwort gleich bei der richtigen Anforderung fest.` |
+| Anleitung | `Klario (konto/name): Ich habe eine Frage zur Anleitung «Titel». Schlag mir auf einer Fragekarte die wichtigsten Themen daraus vor, immer auch mit einer offenen Antwort. Antworte aus der Dokumentation und sag dazu, wenn etwas erst geplant ist.` |
+| Neues | `Klario (konto/name): Ich möchte eine neue Anforderung erfassen. Frag mich zuerst offen, worum es geht. Kläre Unklares mit Fragekarten, immer auch mit einer offenen Antwort. Prüf sie gegen das Bestehende und nimm sie auf.` |
+
+Der Skill erkennt die Texte am Anfang und am Sinn, der genaue Wortlaut darf sich ändern. Fragekarten zeigt er, wo Claude das kann, sonst dieselbe Auswahl als Text mit Buchstaben.
 
 ## Format der Beiträge
 
