@@ -1,3 +1,4 @@
+import json
 import os
 import shutil
 import subprocess
@@ -8,7 +9,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from fake_github import neuer_server
+from fake_git import neuer_server
 
 SKILLS = Path(__file__).parent.parent / "skills"
 TEXT = "Text\n\n## Abgleich\nKein Widerspruch zum Bestehenden gefunden."
@@ -16,12 +17,16 @@ SKRIPTE = [SKILLS / n / "scripts/klario.py" for n in
            ("klario-anforderung-erfassen", "klario-anforderungen-abarbeiten")]
 
 
-class Klario(unittest.TestCase):
+class GitHub(unittest.TestCase):
+    forgejo = False
+    repo = "https://github.com/test/doku.git"
+
     def setUp(self):
         self.server = neuer_server()
         self.d = self.server.daten
+        self.d.forgejo = self.forgejo
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
-        self.env = {**os.environ, "KLARIO_REPO": "https://github.com/test/doku.git",
+        self.env = {**os.environ, "KLARIO_REPO": self.repo,
                     "KLARIO_TOKEN": "geheim", "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1",
                     "KLARIO_API": f"http://127.0.0.1:{self.server.server_port}"}
 
@@ -50,7 +55,8 @@ class Klario(unittest.TestCase):
 
     def test_ganzer_ablauf(self):
         self.erfasse()
-        self.d.issues[1]["labels"].append({"name": "Eigenes"})
+        self.d.labels.append({"id": 99, "name": "Eigenes"})
+        self.d.issues[1]["labels"].append(self.d.labels[-1])
         self.ruf("fragen", "1", text="Welche?")
         self.assertEqual(self.stand(), ["Eigenes", "Rückfrage"])
         self.ruf("antworten", "1", text="Alle")
@@ -132,7 +138,9 @@ class Klario(unittest.TestCase):
         self.ruf("uebernehmen", "1")
         self.ruf("zurueckziehen", "1", text="Bleibt wie heute")
         self.assertEqual(self.stand(), ["Zurückgezogen"])
-        self.assertEqual(self.d.issues[1]["state_reason"], "not_planned")
+        self.assertEqual(self.d.issues[1]["state"], "closed")
+        if not self.forgejo:
+            self.assertEqual(self.d.issues[1]["state_reason"], "not_planned")
         self.assertIn("Keine", self.ruf("liste"))
         self.ruf("geloest", "1", text="x", ok=False)
 
@@ -180,7 +188,7 @@ class Klario(unittest.TestCase):
         with tempfile.TemporaryDirectory() as ordner:
             kopie = Path(ordner) / "skill"
             shutil.copytree(SKRIPTE[0].parent.parent, kopie)
-            (kopie / "klario.json").write_text('{"repo": "test/doku", "token": "geheim"}')
+            (kopie / "klario.json").write_text(json.dumps({"repo": self.repo, "token": "geheim"}))
             env = {k: v for k, v in self.env.items() if k not in ("KLARIO_REPO", "KLARIO_TOKEN")}
             r = subprocess.run([sys.executable, kopie / "scripts/klario.py", "liste"],
                                capture_output=True, text=True, env=env)
@@ -204,13 +212,37 @@ class Klario(unittest.TestCase):
         self.assertIn("Zusatz", (ordner / "anforderungen/0001.md").read_text(encoding="utf-8"))
         self.assertNotIn("Zusatz", (ordner / "anforderungen/0002.md").read_text(encoding="utf-8"))
 
+    def test_wissen_ueber_mehrere_seiten(self):
+        self.d.dateien = {f"{n}.md": "x" for n in range(7)}
+        self.assertIn("dokumentation/6.md", self.wissen()[0])
+
+    def test_wissen_nur_aus_einem_ordner(self):
+        self.d.dateien = {"gesamt/a.md": "x", "gesamt2/b.md": "x", "intern.md": "x"}
+        self.env["KLARIO_ORDNER"] = "/gesamt/"
+        aus = self.wissen()[0]
+        self.assertIn("gesamt/a.md", aus)
+        self.assertNotIn("b.md", aus)
+        self.assertNotIn("intern.md", aus)
+        self.env["KLARIO_ORDNER"] = "falsch"
+        self.assertIn("Ordnername", self.ruf("pruefen", ok=False))
+
+    def test_adressen(self):
+        for adresse in ("", "doku", "git.example.ch/doku", "http://git.example.ch/a/b", "a/b/c/d"):
+            self.env["KLARIO_REPO"] = adresse
+            self.assertIn("Kein gültiges", self.ruf("pruefen", ok=False))
+        for adresse, name in (("test/doku", "test/doku"), ("github.com/test/doku/", "test/doku"),
+                              ("git.example.ch/test/doku", "git.example.ch/test/doku")):
+            self.env["KLARIO_REPO"] = adresse
+            self.d.forgejo = "example" in adresse
+            self.assertIn(f"Verbindung zu {name} steht", self.ruf("pruefen"))
+
     def test_wissen_leeres_repo(self):
         self.assertIn("keine", self.wissen()[0])
 
     def test_wissen_ohne_leserecht_ist_ein_fehler(self):
         self.d.dateien = None
         self.assertIn("Abgleich ist nicht möglich", self.ruf("wissen", ok=False))
-        self.assertIn("Contents", self.ruf("pruefen", ok=False))
+        self.assertIn("Dateien lesen", self.ruf("pruefen", ok=False))
 
     def test_wissen_schreibt_nicht_ausserhalb(self):
         self.d.dateien = {"../../boese.md": "x"}
@@ -223,9 +255,14 @@ class Klario(unittest.TestCase):
     def test_liste_ueber_mehrere_seiten(self):
         self.erfasse()
         for nr in range(2, 131):
-            self.d.issues[nr] = {**self.d.issues[1], "number": nr}
-        self.d.issues[130]["pull_request"] = {}
+            self.d.issues[nr] = {**self.d.issues[1], "id": nr + 1000, "number": nr}
+        self.d.issues[130]["pull_request"] = {"url": "x"}
         self.assertEqual(len(self.ruf("liste").splitlines()), 129)
+
+
+class Forgejo(GitHub):
+    forgejo = True
+    repo = "https://git.example.ch/test/doku"
 
 
 if __name__ == "__main__":

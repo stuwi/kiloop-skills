@@ -7,7 +7,7 @@ Zwei Skills für Claude, die Kunde und Entwickler über ein gemeinsames Dokument
 | [klario-anforderung-erfassen](skills/klario-anforderung-erfassen/SKILL.md) | Kunde | Fragen zum Produkt stellen, Anforderungen per Text oder Sprache erfassen, gegen das Bestehende prüfen, Widersprüche entscheiden, offene Fragen abholen und beantworten, Stand abfragen |
 | [klario-anforderungen-abarbeiten](skills/klario-anforderungen-abarbeiten/SKILL.md) | Entwickler | Anforderungen prüfen, als Story aufnehmen, rückfragen, gelöst melden |
 
-Jede Anforderung ist ein GitHub Issue im Dokumentationsrepo und trägt genau eines der Labels «Entscheid offen», «Neue Anforderung», «Rückfrage», «In Arbeit», «Gelöst» oder «Zurückgezogen».
+Jede Anforderung ist ein Issue im Dokumentationsrepo, auf GitHub oder auf einem eigenen Server mit Forgejo, und trägt genau eines der Labels «Entscheid offen», «Neue Anforderung», «Rückfrage», «In Arbeit», «Gelöst» oder «Zurückgezogen».
 
 ## Wissen aus dem Dokumentationsrepo
 
@@ -36,33 +36,42 @@ Pro Kundenprojekt ein eigenes, **privates** Repo mit eingeschalteten Issues. Die
 
 ### 2. Token
 
-Der Eigentümer des Repos erstellt auf GitHub unter **Settings → Developer settings → Personal access tokens → Fine-grained tokens** ein Token:
+Das Token gilt nur für das Dokumentationsrepo dieses einen Kunden, darf Issues lesen und schreiben und Dateien nur lesen. Setz wenn möglich ein Ablaufdatum und notier es dir.
 
-- **Repository access:** nur das Dokumentationsrepo dieses Kunden
-- **Permissions:** Issues «Read and write» und Contents «Read-only» (Metadata «Read-only» kommt automatisch dazu)
-- **Expiration:** ein Ablaufdatum, das du dir notierst
+**Forgejo** (ab Version 15), unter **Einstellungen → Anwendungen → Zugriffstoken**:
 
-Der Kunde braucht so kein eigenes GitHub-Konto. Auf GitHub erscheinen seine Einträge unter dem Konto des Eigentümers. Darum kennzeichnet das Skript jeden Beitrag mit seinem Absender.
+- **Repositorys:** «Bestimmte Repositorys», nur das Dokumentationsrepo
+- **Berechtigungen:** `issue` Lesen und Schreiben, `repository` Lesen, alles andere kein Zugriff
+
+**GitHub**, unter **Settings → Developer settings → Personal access tokens → Fine-grained tokens**:
+
+- **Repository access:** nur das Dokumentationsrepo
+- **Permissions:** Issues «Read and write», Contents «Read-only»
+
+Der Kunde braucht kein eigenes Konto. Seine Einträge erscheinen unter dem Konto, das das Token erstellt hat. Darum kennzeichnet das Skript jeden Beitrag mit seinem Absender.
 
 ### 3. Claude des Kunden
 
 1. Den Ordner `skills/klario-anforderung-erfassen` als ZIP packen und in Claude als Skill hochladen.
-2. Netzwerkzugriff auf `api.github.com` in den Einstellungen von Claude freigeben. Ohne diese Freigabe kann der Skill nichts übermitteln.
+2. In den Einstellungen von Claude den Netzwerkzugriff auf den Server freigeben: bei Forgejo dessen Adresse, zum Beispiel `git.example.ch`, bei GitHub `api.github.com`. Ohne diese Freigabe kann der Skill nichts übermitteln.
 3. Ein Claude-Projekt für den Kunden anlegen und die Verbindung in den Projektanweisungen hinterlegen:
 
    ```text
-   Klario-Dokumentationsrepo: konto/name
-   Klario-Token: github_pat_...
+   Klario-Dokumentationsrepo: https://git.example.ch/konto/name
+   Klario-Ordner: gesamtdoku
+   Klario-Token: ...
    ```
 
-   Wer die Projektanweisungen lesen kann, sieht auch das Token. Damit lässt sich das Dokumentationsrepo dieses einen Kunden lesen und dort Anforderungen ändern. Bei Verdacht das Token auf GitHub löschen und ein neues eintragen.
+   Der Ordner ist freiwillig. Ist er gesetzt, zählt nur er als Wissen, der Rest des Repos bleibt aussen vor. Das Token selbst kann aber das ganze Repo lesen.
+
+   Wer die Projektanweisungen lesen kann, sieht auch das Token. Damit lässt sich das Dokumentationsrepo dieses einen Kunden lesen und dort Anforderungen ändern. Bei Verdacht das Token löschen und ein neues eintragen.
 4. Den Link zu diesem Projekt in der Klario-App beim Kunden hinterlegen.
 
-Wo Umgebungsvariablen möglich sind, gehen auch `KLARIO_REPO` und `KLARIO_TOKEN`. Soll der Skill ohne Projekt in jedem Chat laufen, kann dem Paket eine `klario.json` mit `{"repo": "...", "token": "..."}` beiliegen. Dieses Paket nur dem einen Kunden geben und nie in ein Repo legen.
+Wo Umgebungsvariablen möglich sind, gehen auch `KLARIO_REPO`, `KLARIO_ORDNER` und `KLARIO_TOKEN`. Soll der Skill ohne Projekt in jedem Chat laufen, kann dem Paket eine `klario.json` mit `{"repo": "...", "ordner": "...", "token": "..."}` beiliegen. Dieses Paket nur dem einen Kunden geben und nie in ein Repo legen.
 
 ### 4. Entwickler
 
-Ordner `skills/klario-anforderungen-abarbeiten` nach `.claude/skills/` im Entwicklungsrepo oder nach `~/.claude/skills/` kopieren. `KLARIO_REPO` setzen, dazu `KLARIO_TOKEN` oder ein angemeldetes `gh`.
+Ordner `skills/klario-anforderungen-abarbeiten` nach `.claude/skills/` im Entwicklungsrepo oder nach `~/.claude/skills/` kopieren. `KLARIO_REPO` und bei Bedarf `KLARIO_ORDNER` setzen, dazu `KLARIO_TOKEN`. Bei GitHub genügt auch ein angemeldetes `gh`.
 
 **Dieses Repo enthält nie Tokens oder Kundendaten.**
 

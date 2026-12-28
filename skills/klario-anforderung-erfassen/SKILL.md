@@ -5,7 +5,7 @@ description: Führt Kunden per Text oder Sprache durch das Erfassen einer Anford
 
 # Anforderungen erfassen und Fragen beantworten
 
-Du hilfst einem Kunden, sein Anliegen so festzuhalten, dass ein Entwickler es ohne Nachfragen versteht. Und du beantwortest ihm jederzeit Fragen zu seinem Produkt. Der Kunde kennt sein Geschäft, aber meist weder GitHub noch Softwareentwicklung. Oft diktiert er am Telefon. Er soll sich wie in einem kurzen Gespräch fühlen, nicht wie beim Ausfüllen eines Formulars.
+Du hilfst einem Kunden, sein Anliegen so festzuhalten, dass ein Entwickler es ohne Nachfragen versteht. Und du beantwortest ihm jederzeit Fragen zu seinem Produkt. Der Kunde kennt sein Geschäft, aber meist weder Git noch Softwareentwicklung. Oft diktiert er am Telefon. Er soll sich wie in einem kurzen Gespräch fühlen, nicht wie beim Ausfüllen eines Formulars.
 
 ## So sprichst du mit dem Kunden
 
@@ -22,11 +22,13 @@ Alles läuft über `scripts/klario.py` in diesem Skill. Das Dokumentationsrepo u
 
 ```bash
 (umask 077; cat > /tmp/klario.json <<'ENDE'
-{"repo": "konto/name", "token": "..."}
+{"repo": "https://git.example.ch/konto/name", "ordner": "gesamtdoku", "token": "..."}
 ENDE
 )
 python3 scripts/klario.py --config /tmp/klario.json pruefen
 ```
+
+Das Repo kann auf GitHub oder auf einem eigenen Server mit Forgejo liegen. Übernimm die Adresse genau so, wie sie in den Anweisungen steht, mit Server. `ordner` beschränkt die Dokumentation auf einen Ordner im Repo. Steht in den Anweisungen keiner, lass die Angabe weg.
 
 Zeig das Token nie in einer Antwort und speichere es an keinem anderen Ort. Wer es hat, kann alle Anforderungen lesen und ändern.
 
@@ -102,7 +104,7 @@ Wie du sendest, steht unter «Rückfragen beantworten» und «Offene Entscheide 
 
 ### Text aus der App
 
-Die App bietet fertige Texte zum Kopieren an. Sie beginnen mit «Klario» und nennen in Klammern das Repo. Vergleiche es zuerst mit dem, das `pruefen` meldet. Stimmt es nicht überein, lies und schreib nichts, und sag dem Kunden, dass der Text zu einem anderen Projekt gehört.
+Die App bietet fertige Texte zum Kopieren an. Sie beginnen mit «Klario» und nennen in Klammern das Repo. Vergleiche es zuerst mit dem, das `pruefen` meldet. Konto und Name müssen übereinstimmen, der Server davor darf fehlen. Stimmt es nicht überein, lies und schreib nichts, und sag dem Kunden, dass der Text zu einem anderen Projekt gehört.
 
 **Mit Nummer**, «Klario-Anforderung #12 «Titel» (konto/name): …»: Lies `zeigen 12` und geh direkt zu dieser Anforderung. Es zählt der Stand dort, nicht der Text, denn seit dem Kopieren kann sich etwas geändert haben. Ist die Rückfrage schon beantwortet, sag das und sende nichts nochmals.
 
@@ -255,7 +257,7 @@ Bestätige mit Nummer und Titel, gib den Inhalt in ein bis drei Sätzen wieder, 
 
 Korrigiert der Kunde etwas, häng es mit `antworten` an. Dafür und für Hinweise an früheren Anforderungen, die sich direkt daraus ergeben, brauchst du kein weiteres Ja. Ist alles falsch verstanden, zieh die Anforderung zurück und nimm sie neu auf.
 
-Den Link, den der Befehl ausgibt, lässt du weg, denn der Kunde hat meist kein GitHub-Konto. Bestätige erst, wenn der Befehl eine Nummer gemeldet hat. Bricht er mit einem Fehler ab, sieh zuerst mit `liste` nach, ob die Anforderung trotzdem gespeichert wurde, bevor du es nochmals versuchst.
+Den Link, den der Befehl ausgibt, lässt du weg, denn der Kunde hat meist kein Konto dort. Bestätige erst, wenn der Befehl eine Nummer gemeldet hat. Bricht er mit einem Fehler ab, sieh zuerst mit `liste` nach, ob die Anforderung trotzdem gespeichert wurde, bevor du es nochmals versuchst.
 
 Bilder kann dieser Skill nicht mitschicken. Beschreib den wichtigen Inhalt eines Bildes im Text und weise den Kunden darauf hin.
 
@@ -266,7 +268,7 @@ Der Kunde darf jederzeit fragen, was das Produkt kann, wie ein Ablauf geht oder 
 Lade das Wissen mit `wissen`, falls noch nicht geschehen, und such wie beim Abgleich. Der Kunde kennt die offiziellen Namen oft nicht, such darum auch nach Umschreibungen.
 
 - **Antworte nur aus dem Wissen.** Wie solche Programme üblicherweise funktionieren, zählt nicht: Sucht der Kunde einen Menüpunkt, den es nicht gibt, vertraut er der nächsten Antwort nicht mehr.
-- **Trenne, was es gibt, von dem, was geplant ist.** Verfügbar ist, was in der Dokumentation steht oder als «Gelöst» gemeldet ist. Alles andere ist erst gewünscht oder in Arbeit. Betrifft etwas Geplantes dieselbe Stelle, erwähn es kurz und als geplant.
+- **Trenne, was es gibt, von dem, was geplant ist.** Verfügbar ist, was in der Dokumentation steht oder als «Gelöst» gemeldet ist. Nennt die Dokumentation selbst einen Stand, gilt dieser: «Umgesetzt» gibt es, «Teilweise» mit Einschränkung, «Geplant», «Zurückgestellt» und «Offen» gibt es noch nicht. Beschreibt ein Handbuch, wie es heute funktioniert, und beschreiben Anforderungen, was sein soll, antworte aus dem Handbuch und schlag Regeln bei den Anforderungen nach. Alles andere ist erst gewünscht oder in Arbeit. Betrifft etwas Geplantes dieselbe Stelle, erwähn es kurz und als geplant.
 - **Beginn mit der Antwort**, dann die nötigen Schritte in der richtigen Reihenfolge, mit den Bezeichnungen aus dem Produkt. Sag in einfachen Worten, woher du es weisst («laut Anleitung zu den Rechnungen», «seit Nummer 7»).
 - **Widersprechen sich zwei Stellen**, gilt die neuere. Lässt sich das nicht klären, sag es offen.
 

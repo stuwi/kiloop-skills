@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Zugriff auf die Anforderungen im Klario-Dokumentationsrepo (GitHub Issues).
+"""Zugriff auf die Anforderungen im Klario-Dokumentationsrepo (Issues auf GitHub oder Forgejo).
 
 Diese Datei liegt identisch in beiden Klario-Skills. Sie braucht nur Python 3.
 
 Verbindung, in dieser Reihenfolge:
-  1. --config DATEI, eine JSON-Datei mit {"repo": "konto/name", "token": "..."}
-  2. Umgebungsvariablen KLARIO_REPO und KLARIO_TOKEN
+  1. --config DATEI, eine JSON-Datei mit {"repo": "...", "token": "...", "ordner": "..."}
+  2. Umgebungsvariablen KLARIO_REPO, KLARIO_TOKEN und KLARIO_ORDNER
   3. klario.json im Ordner des Skills, gleicher Aufbau wie bei --config
-Fehlt das Token, wird ein angemeldetes GitHub-Programm `gh` verwendet.
+repo ist die Adresse, zum Beispiel https://git.example.ch/konto/name. Ohne Server ist
+GitHub gemeint, jeder andere Server gilt als Forgejo (auch Gitea). ordner ist freiwillig
+und beschränkt die Dokumentation auf einen Ordner im Repo.
+Fehlt bei GitHub das Token, wird ein angemeldetes GitHub-Programm `gh` verwendet.
 """
 import argparse
 import base64
@@ -62,7 +65,7 @@ class Fehler(Exception):
         self.code = code
 
 
-class GitHub:
+class Git:
     def __init__(self, config=None):
         daten = {}
         beigelegt = Path(__file__).resolve().parent.parent / "klario.json"
@@ -74,26 +77,35 @@ class GitHub:
                     daten = json.load(f)
             except (OSError, ValueError) as e:
                 raise Fehler(f"Konfiguration {config} ist nicht lesbar: {e}")
-        self.repo = daten.get("repo") or os.environ.get("KLARIO_REPO", "")
+        adresse = (daten.get("repo") or os.environ.get("KLARIO_REPO", "")).strip()
         self.token = daten.get("token") or os.environ.get("KLARIO_TOKEN", "")
-        self.api = os.environ.get("KLARIO_API", "https://api.github.com")
-        self.repo = re.sub(r"^https://github\.com/|(\.git)?/?$", "", self.repo.strip())
-        if not re.fullmatch(r"[\w.-]+/[\w.-]+", self.repo):
-            raise Fehler("Kein Dokumentationsrepo angegeben (erwartet: konto/name).")
-        if not self.token and not shutil.which("gh"):
+        self.ordner = (daten.get("ordner") or os.environ.get("KLARIO_ORDNER", "")).strip().strip("/")
+
+        teile = adresse.removeprefix("https://").rstrip("/").removesuffix(".git").split("/")
+        if len(teile) == 2 and "." not in teile[0]:
+            teile.insert(0, "github.com")
+        if len(teile) != 3 or not all(re.fullmatch(r"[\w.-]+(:\d+)?", x) for x in teile):
+            raise Fehler("Kein gültiges Dokumentationsrepo angegeben. Erwartet wird eine Adresse "
+                         "wie https://github.com/konto/name oder https://git.example.ch/konto/name.")
+        self.host, self.repo = teile[0], f"{teile[1]}/{teile[2]}"
+        self.github = self.host == "github.com"
+        self.name = self.repo if self.github else f"{self.host}/{self.repo}"
+        self.api = os.environ.get("KLARIO_API") or (
+            "https://api.github.com" if self.github else f"https://{self.host}/api/v1")
+        if self.github and not self.token and not shutil.which("gh"):
             raise Fehler("Kein Zugangstoken für das Dokumentationsrepo hinterlegt.")
 
     def ruf(self, methode, pfad, daten=None):
         pfad = f"repos/{self.repo}{pfad}"
-        if not self.token:
+        if self.github and not self.token:
             return self._ruf_gh(methode, pfad, daten)
+        kopf = {"Accept": "application/json", "Content-Type": "application/json",
+                "User-Agent": "klario-skill"}
+        if self.token:
+            kopf["Authorization"] = f"token {self.token}"
         anfrage = urllib.request.Request(
-            f"{self.api}/{pfad}", method=methode,
-            data=None if daten is None else json.dumps(daten).encode(),
-            headers={"Authorization": f"Bearer {self.token}",
-                     "Accept": "application/vnd.github+json",
-                     "Content-Type": "application/json",
-                     "User-Agent": "klario-skill"})
+            f"{self.api}/{pfad}", method=methode, headers=kopf,
+            data=None if daten is None else json.dumps(daten).encode())
         try:
             with urllib.request.urlopen(anfrage, timeout=30) as antwort:
                 return json.load(antwort)
@@ -103,11 +115,12 @@ class GitHub:
                 text = json.loads(text)["message"]
             except (ValueError, KeyError, TypeError):
                 text = text[:200]
-            raise Fehler(f"GitHub meldet {e.code}: {text}{hinweis(e.code)}", e.code)
+            raise Fehler(f"{self.host} meldet {e.code}: {text}{hinweis(e.code)}", e.code)
         except OSError as e:
+            server = "api.github.com" if self.github else self.host
             raise Fehler(
-                f"GitHub ist nicht erreichbar ({getattr(e, 'reason', e)}). Möglicherweise ist "
-                "api.github.com in den Netzwerkeinstellungen von Claude nicht freigegeben.")
+                f"{server} ist nicht erreichbar ({getattr(e, 'reason', e)}). Möglicherweise ist "
+                f"{server} in den Netzwerkeinstellungen von Claude nicht freigegeben.")
 
     @staticmethod
     def _ruf_gh(methode, pfad, daten):
@@ -122,19 +135,49 @@ class GitHub:
         return json.loads(r.stdout)
 
     def alle(self, pfad):
-        trenner, seite, ergebnis = "&" if "?" in pfad else "?", 1, []
+        trenner, ergebnis, seite = "&" if "?" in pfad else "?", {}, 1
+        menge = "per_page=100" if self.github else "limit=50"
         while True:
-            teil = self.ruf("GET", f"{pfad}{trenner}per_page=100&page={seite}")
-            ergebnis += teil
-            if len(teil) < 100:
-                return ergebnis
+            teil = self.ruf("GET", f"{pfad}{trenner}{menge}&page={seite}")
+            neu = {x["id"]: x for x in teil if x["id"] not in ergebnis}
+            ergebnis.update(neu)
+            # Forgejo kürzt Seiten je nach Einstellung und liefert manche Listen immer ganz.
+            # Fertig ist darum erst, wer nichts Neues mehr bekommt.
+            if not neu or (self.github and len(teil) < 100):
+                return list(ergebnis.values())
             seite += 1
+
+    def issues(self):
+        alle = self.alle("/issues?state=all" + ("" if self.github else "&type=issues"))
+        return [i for i in alle if not i.get("pull_request") and set(namen(i)) & set(LABELS)]
+
+    def neues_issue(self, titel, text, label):
+        ids = sichere_labels(self)
+        return self.ruf("POST", "/issues", {
+            "title": titel, "body": text, "labels": [label if self.github else ids[label]]})
+
+    def setze_labels(self, issue, label, offen):
+        """Genau ein Klario-Label setzen, andere Labels behalten. Liefert das Issue danach."""
+        ids = sichere_labels(self)
+        nr, andere = issue["number"], [x for x in issue["labels"] if x["name"] not in LABELS]
+        daten = {} if offen == (issue["state"] == "open") else {"state": "open" if offen else "closed"}
+        if self.github:
+            if not offen:
+                daten["state_reason"] = ERLEDIGT[label]
+            daten["labels"] = [x["name"] for x in andere] + [label]
+            return self.ruf("PATCH", f"/issues/{nr}", daten)
+        # Forgejo ändert Labels nur über eine eigene Adresse und mit ihren Nummern.
+        labels = self.ruf("PUT", f"/issues/{nr}/labels",
+                          {"labels": [x["id"] for x in andere] + [ids[label]]})
+        if daten:
+            self.ruf("PATCH", f"/issues/{nr}", daten)
+        return {**issue, "labels": labels}
 
 
 def hinweis(code):
     return {
         401: " Das Token ist ungültig oder abgelaufen.",
-        403: " Dem Token fehlt eine Berechtigung (nötig: Issues lesen und schreiben, Contents lesen), "
+        403: " Dem Token fehlt eine Berechtigung (nötig: Issues lesen und schreiben, Dateien lesen), "
              "oder das Netzwerk sperrt den Zugriff.",
         404: " Repo oder Anforderung gibt es nicht, oder das Token hat keinen Zugriff.",
         410: " Im Dokumentationsrepo sind Issues ausgeschaltet.",
@@ -173,7 +216,7 @@ def lies(datei):
 
 def hole(gh, nr):
     issue = gh.ruf("GET", f"/issues/{nr}")
-    if "pull_request" in issue:
+    if issue.get("pull_request"):
         raise Fehler(f"#{nr} ist ein Pull Request, keine Anforderung.")
     if not set(namen(issue)) & set(LABELS):
         raise Fehler(f"#{nr} trägt kein Klario-Label und ist darum keine Anforderung.")
@@ -187,22 +230,19 @@ def erwarte(issue, *erlaubt):
 
 
 def sichere_labels(gh):
-    vorhanden = {x["name"].lower() for x in gh.alle("/labels")}
+    """Fehlende Labels anlegen. Liefert die Nummern nach Name."""
+    ids = {x["name"]: x["id"] for x in gh.alle("/labels")}
     for name, (farbe, text) in LABELS.items():
-        if name.lower() not in vorhanden:
-            gh.ruf("POST", "/labels", {"name": name, "color": farbe, "description": text})
+        if name not in ids:
+            farbe = farbe if gh.github else f"#{farbe}"
+            ids[name] = gh.ruf("POST", "/labels", {
+                "name": name, "color": farbe, "description": text})["id"]
+    return ids
 
 
 def setze_stand(gh, issue, neu):
-    """Genau ein Klario-Label setzen, andere Labels behalten."""
-    daten = {"labels": [n for n in namen(issue) if n not in LABELS] + [neu]}
-    if neu in ERLEDIGT:
-        daten.update(state="closed", state_reason=ERLEDIGT[neu])
-    elif issue["state"] == "closed":
-        daten["state"] = "open"
-    ergebnis = gh.ruf("PATCH", f"/issues/{issue['number']}", daten)
-    if stand(ergebnis) != neu:
-        raise Fehler(f"GitHub hat das Label «{neu}» nicht gesetzt. "
+    if stand(gh.setze_labels(issue, neu, offen=neu not in ERLEDIGT)) != neu:
+        raise Fehler(f"{gh.host} hat das Label «{neu}» nicht gesetzt. "
                      "Dem Token fehlen vermutlich Schreibrechte.")
 
 
@@ -213,7 +253,6 @@ def melde(gh, issue, art, text, neu=None):
            {"body": f"<!-- klario:{art} -->\n**{TYPEN[art][1]}**\n\n{text}"})
     if neu and (stand(issue) != neu):
         try:
-            sichere_labels(gh)
             setze_stand(gh, issue, neu)
         except Fehler as e:
             raise Fehler(f"Der Kommentar in #{nr} ist gespeichert, der Stand aber nicht geändert: {e}\n"
@@ -222,25 +261,36 @@ def melde(gh, issue, art, text, neu=None):
 
 
 def wissensdateien(gh, repo):
-    try:
-        baum = gh.ruf("GET", f"/git/trees/{repo['default_branch']}?recursive=1")
-    except Fehler as e:
-        if e.code == 409:  # Das Repo enthält noch keine Dateien.
-            return []
-        raise Fehler(f"Die Dokumentation ist nicht lesbar, ein Abgleich ist nicht möglich. {e}", e.code)
-    if baum.get("truncated"):
-        raise Fehler("Die Dokumentation ist zu gross, GitHub liefert sie nicht vollständig.")
-    return [x for x in baum["tree"]
-            if x["type"] == "blob" and x["path"].lower().endswith(WISSEN)]
+    eintraege, seite = [], 1
+    while True:
+        try:
+            baum = gh.ruf("GET", f"/git/trees/{repo['default_branch']}?recursive=1&page={seite}")
+        except Fehler as e:
+            if e.code == 409 or repo.get("empty"):  # Das Repo enthält noch keine Dateien.
+                return []
+            raise Fehler(f"Die Dokumentation ist nicht lesbar, ein Abgleich ist nicht möglich. {e}", e.code)
+        eintraege += baum["tree"]
+        if not baum.get("truncated"):
+            break
+        if gh.github or not baum["tree"]:
+            raise Fehler("Die Dokumentation ist zu gross, der Server liefert sie nicht vollständig.")
+        seite += 1
+    dateien = [x for x in eintraege if x["type"] == "blob" and x["path"].lower().endswith(WISSEN)]
+    if gh.ordner:
+        dateien = [x for x in dateien if x["path"].startswith(gh.ordner + "/")]
+        if not dateien:
+            raise Fehler(f"Im Ordner «{gh.ordner}» liegt keine Dokumentation. Stimmt der Ordnername?")
+    return dateien
 
 
 def cmd_wissen(gh, a):
     """Dokumentation und alle Anforderungen als Dateien zum Durchsuchen ablegen."""
     dateien = wissensdateien(gh, gh.ruf("GET", ""))
-    issues = [i for i in gh.alle("/issues?state=all")
-              if "pull_request" not in i and set(namen(i)) & set(LABELS)]
+    issues = gh.issues()
     kommentare = {}
     for k in gh.alle("/issues/comments") if issues else []:
+        if not k["issue_url"]:  # Forgejo: Kommentar zu einem Pull Request
+            continue
         kommentare.setdefault(int(k["issue_url"].rsplit("/", 1)[1]), []).append(k)
 
     ziel = Path(tempfile.mkdtemp(prefix="klario-wissen-")).resolve()
@@ -277,15 +327,14 @@ def cmd_pruefen(gh, a):
         raise Fehler("Im Dokumentationsrepo sind Issues ausgeschaltet.")
     sichere_labels(gh)
     dateien = wissensdateien(gh, repo)
-    print(f"Verbindung zu {gh.repo} steht, die Labels sind vorhanden.")
+    print(f"Verbindung zu {gh.name} steht, die Labels sind vorhanden.")
     print(f"Dokumentation: {len(dateien)} Textdateien lesbar.")
     if not repo.get("private"):
         print("WARNUNG: Dieses Repo ist öffentlich. Alle können die Anforderungen lesen.")
 
 
 def cmd_liste(gh, a):
-    issues = [i for i in gh.alle("/issues?state=all")
-              if "pull_request" not in i and set(namen(i)) & set(LABELS)]
+    issues = gh.issues()
     if a.stand:
         issues = [i for i in issues if a.stand in namen(i)]
     elif not a.alle:
@@ -298,7 +347,7 @@ def cmd_liste(gh, a):
             zeile += " | mit Info zu Widerspruch"
         if verlauf:
             t = typ(verlauf[-1]["body"])
-            zeile += f" | zuletzt: {TYPEN[t][1] if t else 'Kommentar direkt auf GitHub'}"
+            zeile += f" | zuletzt: {TYPEN[t][1] if t else 'Kommentar direkt im Repo'}"
         print(zeile)
     if not issues:
         print("Keine Anforderungen gefunden.")
@@ -311,22 +360,20 @@ def kopf(i):
 
 def beitrag(k):
     t = typ(k["body"])
-    wer = TYPEN[t][0] if t else f"direkt auf GitHub, Konto {k['user']['login']}"
+    wer = TYPEN[t][0] if t else f"direkt im Repo, Konto {k['user']['login']}"
     return f"\n--- {k['created_at'][:10]}, {wer}\n{ohne_marke(k['body'])}"
 
 
 def cmd_offen(gh, a):
     """Alles, was auf den Kunden wartet, mit dem Text der offenen Frage."""
     gruppen = {"RÜCKFRAGE": [], "ENTSCHEID": [], "MITTEILUNG": []}
-    for i in gh.alle("/issues?state=all"):
-        if "pull_request" in i or not set(namen(i)) & set(LABELS):
-            continue
+    for i in gh.issues():
         s = stand(i)
         if s not in (RUECKFRAGE, ENTSCHEID) and not i.get("comments"):
             continue
         verlauf = gh.alle(f"/issues/{i['number']}/comments")
         if s == RUECKFRAGE:
-            # Alles ab der letzten Rückfrage. Fehlt sie, wurde direkt auf GitHub gefragt.
+            # Alles ab der letzten Rückfrage. Fehlt sie, wurde direkt im Repo gefragt.
             ab = max((n for n, k in enumerate(verlauf) if typ(k["body"]) == "rueckfrage"), default=0)
             gruppen["RÜCKFRAGE"].append((i, verlauf[ab:]))
         elif s == ENTSCHEID:
@@ -359,9 +406,7 @@ def cmd_erfassen(gh, a):
     text = lies(a.datei)
     braucht_abgleich(text)
     neu = ENTSCHEID if a.entscheid_offen else NEU
-    sichere_labels(gh)
-    i = gh.ruf("POST", "/issues", {
-        "title": a.titel.strip(), "body": f"<!-- klario:anforderung -->\n{text}", "labels": [neu]})
+    i = gh.neues_issue(a.titel.strip(), f"<!-- klario:anforderung -->\n{text}", neu)
     if stand(i) != neu:
         raise Fehler(f"#{i['number']} ist gespeichert, aber ohne Label. Nicht nochmals erfassen. "
                      "Dem Token fehlen vermutlich Schreibrechte.")
@@ -426,7 +471,6 @@ def cmd_geloest(gh, a):
 
 def cmd_status(gh, a):
     i = hole(gh, a.nr)
-    sichere_labels(gh)
     setze_stand(gh, i, a.stand)
     print(f"#{a.nr} {i['title']}: Stand «{a.stand}».")
 
@@ -472,7 +516,7 @@ def main():
     b.add_argument("stand", choices=list(LABELS))
     a = p.parse_args()
     try:
-        a.funktion(GitHub(a.config), a)
+        a.funktion(Git(a.config), a)
     except Fehler as e:
         print(f"FEHLER: {e}", file=sys.stderr)
         return 1

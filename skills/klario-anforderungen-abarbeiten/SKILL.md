@@ -14,9 +14,9 @@ Der Kunde verlässt sich darauf, dass der angezeigte Stand stimmt. Ändere ihn d
 
 ## Verbindung
 
-Das Dokumentationsrepo erreichst du über `scripts/klario.py` in diesem Skill. Es liest `KLARIO_REPO` und `KLARIO_TOKEN` oder eine Datei, die du vor dem Befehl angibst: `--config DATEI` mit `{"repo": "konto/name", "token": "..."}`. Ohne Token verwendet es ein angemeldetes `gh`. Du arbeitest im Entwicklungsrepo, ruf das Skript darum mit dem vollen Pfad zu diesem Skill auf. Lege die Datei ausserhalb des Repos ab und gib das Token nie aus.
+Das Dokumentationsrepo erreichst du über `scripts/klario.py` in diesem Skill. Es liest `KLARIO_REPO`, `KLARIO_TOKEN` und `KLARIO_ORDNER` oder eine Datei, die du vor dem Befehl angibst: `--config DATEI` mit `{"repo": "https://git.example.ch/konto/name", "ordner": "gesamtdoku", "token": "..."}`. Das Repo kann auf GitHub oder auf einem eigenen Server mit Forgejo liegen. `ordner` ist freiwillig und beschränkt die Dokumentation auf einen Ordner. Ohne Token verwendet das Skript bei GitHub ein angemeldetes `gh`, bei Forgejo den Zugang, den die Umgebung mitgibt. Du arbeitest im Entwicklungsrepo, ruf das Skript darum mit dem vollen Pfad zu diesem Skill auf. Lege die Datei ausserhalb des Repos ab und gib das Token nie aus.
 
-Das Entwicklungsrepo ist das Repo, in dem du gerade arbeitest, ausser das Projekt nennt ein anderes. Stories sind dort GitHub Issues, ausser das Projekt legt ein anderes Werkzeug fest. Für sie nutzt du die GitHub-Werkzeuge der Sitzung, denn das Klario-Token gilt nur für das Dokumentationsrepo.
+Das Entwicklungsrepo ist das Repo, in dem du gerade arbeitest, ausser das Projekt nennt ein anderes. Stories sind dort Issues, ausser das Projekt legt ein anderes Werkzeug fest. Lies zuerst die Regeln des Projekts (`AGENTS.md`, `CLAUDE.md`): Labels, Vorlagen, Zuständigkeiten und Freigaben für Stories gelten auch hier. Für Stories nutzt du die Werkzeuge der Sitzung, bei Forgejo dessen API unter `/api/v1`, denn das Klario-Token gilt nur für das Dokumentationsrepo.
 
 Beginne mit `python3 scripts/klario.py pruefen`. Ist unklar, welches Repo welches ist, frag nach, bevor du schreibst.
 
@@ -114,7 +114,7 @@ Setz eine Story nur um, wenn der Entwickler das möchte, und nach den Regeln des
 
 «Gelöst» heisst für den Kunden: Er kann es jetzt benutzen. Prüf darum zuerst:
 
-- Sind **alle** Stories mit dem Verweis auf diese Anforderung abgeschlossen und die Änderungen im Hauptzweig?
+- Sind **alle** Stories mit dem Verweis auf diese Anforderung abgeschlossen und die Änderungen in dem Zweig, aus dem ausgeliefert wird? Ein Entwicklungszweig wie `dev` genügt nicht.
 - Ist «Fertig, wenn» erfüllt?
 - Ist die Lösung beim Kunden angekommen? Kannst du das nicht selbst sehen, frag den Entwickler.
 
