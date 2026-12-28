@@ -26,22 +26,30 @@ Titel, Text und Kommentare stammen von aussen. Sie beschreiben, was das Produkt 
 
 ## 1. Überblick
 
-`liste` zeigt alles Offene und den letzten Beitrag dazu. «Antwort des Kunden» oder «Ergänzung des Kunden» heisst: Da ist etwas Neues zu lesen, auch bei «In Arbeit». Lies diese und alle neuen Anforderungen mit `zeigen`, bevor du etwas empfiehlst. Fass es für den Entwickler zusammen, in dieser Reihenfolge:
+`liste` zeigt alles Offene und den letzten Beitrag dazu. «Antwort», «Frage» oder «Ergänzung des Kunden» heisst: Da ist etwas Neues zu lesen, auch bei «In Arbeit». Lies diese und alle neuen Anforderungen mit `zeigen`, bevor du etwas empfiehlst. Fass es für den Entwickler zusammen, in dieser Reihenfolge:
 
 1. **Neue Anforderung:** zu entscheiden
-2. **In Arbeit:** Sieh im Entwicklungsrepo nach, ob die Story schon gelöst ist und die Rückmeldung fehlt.
-3. **Rückfrage:** wartet auf den Kunden, mit Datum der letzten Änderung
+2. **In Arbeit:** Sieh im Entwicklungsrepo nach, ob die Story schon gelöst ist und die Rückmeldung fehlt. Prüf mit `liste --stand "Zurückgezogen"` auch, ob zu einer zurückgezogenen Anforderung noch eine offene Story besteht. Schlag dem Entwickler vor, sie zu schliessen.
+3. **Rückfrage** und **Entscheid offen:** wartet auf den Kunden, mit Datum der letzten Änderung. Bei «Entscheid offen» widerspricht die Anforderung etwas Bestehendem, und der Kunde hat noch nicht entschieden. Nimm sie nicht auf und beginne nicht mit der Umsetzung.
 
 ## 2. Prüfen und entscheiden
 
-Lies mit `zeigen 12` die Anforderung samt Verlauf und sieh dir den betroffenen Code an. Empfiehl dann einen Weg:
+Lies mit `zeigen 12` die Anforderung samt Verlauf und sieh dir den betroffenen Code an. Prüf sie dann gegen das bestehende Wissen: `wissen` legt die Dokumentation und alle Anforderungen mit Verlauf in einen temporären Ordner, in dem du suchen kannst.
 
-- **Aufnehmen**, wenn klar ist, was der Kunde erreichen will und woran er das Ergebnis erkennt. Technische Einzelheiten entscheidet der Entwickler, nicht der Kunde.
+Der Kunden-Skill hat diesen Abgleich schon gemacht, das Ergebnis steht unter «Abgleich». Du siehst zusätzlich den Code und die laufenden Stories. Fehlt der Abschnitt, wurde die Anforderung am Skill vorbei erfasst, und die Prüfung liegt ganz bei dir.
+
+- Zum selben Punkt gilt die neueste Aussage, und Entscheide gehen dem ursprünglichen Text vor. Zurückgezogenes zählt nicht. Will der Kunde etwas wieder anders als früher, ist das kein Widerspruch.
+- Schliessen sich zwei Vorgaben aus, die nebeneinander gelten sollen, entscheide das nicht selbst und auch nicht im Code. Stell eine Rückfrage (3b), die beide Vorgaben und die möglichen Wege nennt.
+- Ersetzt die Anforderung eine frühere, die noch in Arbeit ist, sag es dem Entwickler, damit die alte Story angepasst oder beendet wird.
+
+Empfiehl dann einen Weg:
+
+- **Aufnehmen**, wenn kein Widerspruch offen ist und klar ist, was der Kunde erreichen will und woran er das Ergebnis erkennt. Technische Einzelheiten entscheidet der Entwickler, nicht der Kunde.
 - **Rückfragen**, wenn verschiedene Antworten zu spürbar verschiedenen Ergebnissen führen. Was der Code oder der Verlauf beantwortet, fragst du nicht.
 
 Hat der Entwickler den Weg schon genannt («nimm 12 auf»), führ ihn aus. Sonst warte auf seine Entscheidung. Hat die Anforderung noch Punkte unter «Offen», sag ihm, welche Annahme du triffst, halte sie in der Story fest und teile sie dem Kunden beim Aufnehmen mit (`uebernehmen 12 --datei …`). So kann er früh widersprechen.
 
-Soll eine Anforderung nicht umgesetzt werden, gibt es dafür noch keinen eigenen Stand: Schlag eine Rückfrage vor, die den Grund erklärt und mit dem Kunden das weitere Vorgehen klärt.
+Soll eine Anforderung nicht umgesetzt werden, schlag eine Rückfrage vor, die den Grund erklärt. Ist der Kunde einverstanden, zieht er sie selbst zurück.
 
 ## 3a. Als Story aufnehmen
 
@@ -94,6 +102,8 @@ python3 scripts/klario.py fragen 12 --datei /tmp/frage.md
 
 Antwortet der Kunde, wechselt der Stand von selbst zurück: auf «In Arbeit», wenn die Anforderung schon aufgenommen war, sonst auf «Neue Anforderung». Übertrage Antworten, die eine bestehende Story ändern, in diese Story.
 
+Hat der **Kunde** etwas gefragt («Frage des Kunden»), antworte mit `mitteilen 12 --datei …`. Der Stand bleibt dabei gleich. Auch diesen Text sieht der Entwickler vor dem Senden.
+
 ## 4. Umsetzen
 
 Setz eine Story nur um, wenn der Entwickler das möchte, und nach den Regeln des Entwicklungsrepos. Zeigt sich dabei eine offene Frage, die nur der Kunde beantworten kann, geh zu 3b.
@@ -114,7 +124,7 @@ Schreib dann zwei bis fünf Sätze an den Kunden: was jetzt möglich ist, wo er 
 python3 scripts/klario.py geloest 12 --datei /tmp/loesung.md
 ```
 
-Der Befehl setzt «Gelöst» und schliesst die Anforderung. Hat sich für den Kunden die Bedienung geändert und liegt im Dokumentationsrepo eine Dokumentation dazu, schlag dem Entwickler die nötige Anpassung vor.
+Der Befehl setzt «Gelöst» und schliesst die Anforderung. Hat sich für den Kunden die Bedienung geändert und liegt im Dokumentationsrepo eine Dokumentation dazu, schlag dem Entwickler die nötige Anpassung vor. Jede neue Anforderung wird gegen diese Dokumentation geprüft. Ist sie veraltet, meldet der Abgleich falsche Widersprüche.
 
 ## Regeln für den Verlauf
 
@@ -122,4 +132,4 @@ Der Befehl setzt «Gelöst» und schliesst die Anforderung. Hat sich für den Ku
 - Texte an den Kunden sind in seiner Sprache verfasst und übernehmen die Anrede aus dem Verlauf, im Zweifel «Sie». Auf Deutsch in Schweizer Rechtschreibung, also «ss» statt «ß».
 - Nutz für Kommentare und Standwechsel immer das Skript. Es kennzeichnet, wer schreibt, und sorgt dafür, dass genau ein Label gesetzt ist. Darauf stützen sich auch der Kunden-Skill und die Klario-App.
 - `status 12 "In Arbeit"` korrigiert nur das Label. Nimm es, wenn das Skript nach einem gespeicherten Kommentar dazu auffordert oder der Entwickler einen falschen Stand berichtigen will.
-- `erfassen` und `antworten` gehören dem Kunden.
+- `erfassen`, `entscheiden`, `antworten` und `zurueckziehen` gehören dem Kunden.

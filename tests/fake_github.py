@@ -1,8 +1,10 @@
-"""Kleine Nachbildung der GitHub-API für Tests. Start: fake_github.py PORT"""
+"""Kleine Nachbildung der GitHub-API für Tests. Start: fake_github.py PORT [DOKU-ORDNER]"""
+import base64
 import json
 import re
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 ZEIT = "2026-12-28T08:00:00Z"
@@ -12,6 +14,7 @@ def neuer_server(port=0):
     class H(BaseHTTPRequestHandler):
         labels, issues, comments = [], {}, {}
         privat, labels_erlaubt = True, True
+        dateien = {}  # Pfad -> Text; None: Token ohne Leserecht auf Dateien
 
         def log_message(self, *a):
             pass
@@ -38,7 +41,19 @@ def neuer_server(port=0):
                 self.antwort(liste[(p - 1) * pp:p * pp])
 
             if pfad == "":
-                return self.antwort({"private": c.privat, "has_issues": True})
+                return self.antwort({"private": c.privat, "has_issues": True, "default_branch": "main"})
+            if pfad == "/git/trees/main":
+                if c.dateien is None:
+                    return self.antwort({"message": "Resource not accessible"}, 403)
+                if not c.dateien:
+                    return self.antwort({"message": "Git Repository is empty."}, 409)
+                return self.antwort({"truncated": False, "tree": [
+                    {"path": p, "type": "blob", "sha": str(n)} for n, p in enumerate(c.dateien)]})
+            if pfad.startswith("/git/blobs/"):
+                text = list(c.dateien.values())[int(pfad.rsplit("/", 1)[1])]
+                return self.antwort({"content": base64.encodebytes(text.encode()).decode()})
+            if pfad == "/issues/comments":
+                return seite([k for liste in c.comments.values() for k in liste])
             if pfad == "/labels":
                 if m == "GET":
                     return seite(c.labels)
@@ -62,7 +77,8 @@ def neuer_server(port=0):
             if t[2]:
                 if m == "GET":
                     return seite(c.comments[nr])
-                k = {"body": d["body"], "user": {"login": "test"}, "created_at": ZEIT}
+                k = {"body": d["body"], "user": {"login": "test"}, "created_at": ZEIT,
+                     "issue_url": f"https://api.github.com/repos/test/doku/issues/{nr}"}
                 c.comments[nr].append(k)
                 c.issues[nr]["comments"] = len(c.comments[nr])
                 return self.antwort(k, 201)
@@ -83,4 +99,9 @@ def neuer_server(port=0):
 
 
 if __name__ == "__main__":
-    neuer_server(int(sys.argv[1])).serve_forever()
+    server = neuer_server(int(sys.argv[1]))
+    if len(sys.argv) > 2:
+        ordner = Path(sys.argv[2])
+        server.daten.dateien = {str(p.relative_to(ordner)): p.read_text(encoding="utf-8")
+                                for p in sorted(ordner.rglob("*")) if p.is_file()}
+    server.serve_forever()

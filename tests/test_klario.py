@@ -1,6 +1,8 @@
 import os
+import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import unittest
 from pathlib import Path
@@ -9,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 from fake_github import neuer_server
 
 SKILLS = Path(__file__).parent.parent / "skills"
+TEXT = "Text\n\n## Abgleich\nKein Widerspruch zum Bestehenden gefunden."
 SKRIPTE = [SKILLS / n / "scripts/klario.py" for n in
            ("klario-anforderung-erfassen", "klario-anforderungen-abarbeiten")]
 
@@ -37,7 +40,7 @@ class Klario(unittest.TestCase):
         return r.stdout + r.stderr
 
     def erfasse(self):
-        self.ruf("erfassen", "--titel", "PDF", text="Text")
+        self.ruf("erfassen", "--titel", "PDF", text=TEXT)
 
     def stand(self, nr=1):
         return [x["name"] for x in self.d.issues[nr]["labels"]]
@@ -86,7 +89,7 @@ class Klario(unittest.TestCase):
     def test_fehlendes_label_wird_gemeldet(self):
         self.d.labels_erlaubt = False
         self.assertIn("Nicht nochmals erfassen",
-                      self.ruf("erfassen", "--titel", "A", text="B", ok=False))
+                      self.ruf("erfassen", "--titel", "A", text=TEXT, ok=False))
 
     def test_teilfehler_nennt_naechsten_schritt(self):
         self.erfasse()
@@ -100,7 +103,93 @@ class Klario(unittest.TestCase):
         self.d.privat = False
         self.assertIn("öffentlich", self.ruf("pruefen"))
         self.ruf("pruefen")
-        self.assertEqual(len(self.d.labels), 4)
+        self.assertEqual(len(self.d.labels), 6)
+
+    def test_ohne_abgleich_wird_nichts_gespeichert(self):
+        for text in ("Text", "Text\n\n## Abgleich\n", "Text\n## Abgleich\n\n## Offen\nx"):
+            self.assertIn("Nichts gespeichert",
+                          self.ruf("erfassen", "--titel", "A", text=text, ok=False))
+        self.assertEqual(self.d.issues, {})
+
+    def test_offener_entscheid_geht_nicht_an_entwickler(self):
+        self.ruf("erfassen", "--titel", "A", "--entscheid-offen", text=TEXT)
+        self.assertEqual(self.stand(), ["Entscheid offen"])
+        self.ruf("uebernehmen", "1", ok=False)
+        self.ruf("antworten", "1", text="Ich frage noch")
+        self.assertEqual(self.stand(), ["Entscheid offen"])
+        with tempfile.NamedTemporaryFile("w", suffix=".md", encoding="utf-8") as f:
+            f.write("Neu\n\n## Abgleich\n**Entscheid des Kunden:** A gilt")
+            f.flush()
+            self.ruf("entscheiden", "1", "--anforderung", f.name, "--titel", "Neuer Titel", text="A gilt")
+            self.ruf("entscheiden", "1", "--anforderung", f.name, text="B gilt", ok=False)
+        self.assertEqual(self.stand(), ["Neue Anforderung"])
+        self.assertEqual(self.d.issues[1]["title"], "Neuer Titel")
+        self.assertIn("A gilt", self.d.issues[1]["body"])
+        self.assertIn("klario:entscheid ", self.d.comments[1][-1]["body"])
+
+    def test_zurueckziehen(self):
+        self.erfasse()
+        self.ruf("uebernehmen", "1")
+        self.ruf("zurueckziehen", "1", text="Bleibt wie heute")
+        self.assertEqual(self.stand(), ["Zurückgezogen"])
+        self.assertEqual(self.d.issues[1]["state_reason"], "not_planned")
+        self.assertIn("Keine", self.ruf("liste"))
+        self.ruf("geloest", "1", text="x", ok=False)
+
+    def test_mitteilung_laesst_stand(self):
+        self.erfasse()
+        self.ruf("mitteilen", "1", text="Kommt gut")
+        self.assertEqual(self.stand(), ["Neue Anforderung"])
+        self.assertIn("Mitteilung des Entwicklers", self.ruf("liste"))
+
+    def test_frage_des_kunden(self):
+        self.erfasse()
+        self.ruf("antworten", "1", "--frage", text="Bis wann?")
+        self.assertEqual(self.stand(), ["Neue Anforderung"])
+        self.assertIn("Frage des Kunden", self.ruf("liste"))
+        self.ruf("fragen", "1", text="Welche?")
+        self.ruf("antworten", "1", "--frage", text="Wie meinen Sie das?")
+        self.assertEqual(self.stand(), ["Neue Anforderung"])
+
+    def test_beigelegte_konfiguration(self):
+        with tempfile.TemporaryDirectory() as ordner:
+            kopie = Path(ordner) / "skill"
+            shutil.copytree(SKRIPTE[0].parent.parent, kopie)
+            (kopie / "klario.json").write_text('{"repo": "test/doku", "token": "geheim"}')
+            env = {k: v for k, v in self.env.items() if k not in ("KLARIO_REPO", "KLARIO_TOKEN")}
+            r = subprocess.run([sys.executable, kopie / "scripts/klario.py", "liste"],
+                               capture_output=True, text=True, env=env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+    def wissen(self):
+        aus = self.ruf("wissen")
+        ordner = Path(aus.splitlines()[0].removeprefix("Ordner: "))
+        self.addCleanup(shutil.rmtree, ordner)
+        return aus, ordner
+
+    def test_wissen(self):
+        self.d.dateien = {"docs/rechte.md": "Nur Buchhaltung für Ä", "bild.png": "x"}
+        self.erfasse()
+        self.erfasse()
+        self.ruf("antworten", "1", text="Zusatz")
+        aus, ordner = self.wissen()
+        self.assertEqual((ordner / "dokumentation/docs/rechte.md").read_text(encoding="utf-8"),
+                         "Nur Buchhaltung für Ä")
+        self.assertNotIn("bild.png", aus)
+        self.assertIn("Zusatz", (ordner / "anforderungen/0001.md").read_text(encoding="utf-8"))
+        self.assertNotIn("Zusatz", (ordner / "anforderungen/0002.md").read_text(encoding="utf-8"))
+
+    def test_wissen_leeres_repo(self):
+        self.assertIn("keine", self.wissen()[0])
+
+    def test_wissen_ohne_leserecht_ist_ein_fehler(self):
+        self.d.dateien = None
+        self.assertIn("Abgleich ist nicht möglich", self.ruf("wissen", ok=False))
+        self.assertIn("Contents", self.ruf("pruefen", ok=False))
+
+    def test_wissen_schreibt_nicht_ausserhalb(self):
+        self.d.dateien = {"../../boese.md": "x"}
+        self.assertIn("Unerlaubter", self.ruf("wissen", ok=False))
 
     def test_falsches_token(self):
         self.env["KLARIO_TOKEN"] = "falsch"

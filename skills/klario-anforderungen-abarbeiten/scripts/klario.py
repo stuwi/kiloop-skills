@@ -6,33 +6,44 @@ Diese Datei liegt identisch in beiden Klario-Skills. Sie braucht nur Python 3.
 Verbindung, in dieser Reihenfolge:
   1. --config DATEI, eine JSON-Datei mit {"repo": "konto/name", "token": "..."}
   2. Umgebungsvariablen KLARIO_REPO und KLARIO_TOKEN
+  3. klario.json im Ordner des Skills, gleicher Aufbau wie bei --config
 Fehlt das Token, wird ein angemeldetes GitHub-Programm `gh` verwendet.
 """
 import argparse
+import base64
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import urllib.error
 import urllib.request
+from pathlib import Path
 
-NEU, RUECKFRAGE, IN_ARBEIT, GELOEST = (
-    "Neue Anforderung", "Rückfrage", "In Arbeit", "Gelöst")
+ENTSCHEID, NEU, RUECKFRAGE, IN_ARBEIT, GELOEST, ZURUECK = (
+    "Entscheid offen", "Neue Anforderung", "Rückfrage", "In Arbeit", "Gelöst", "Zurückgezogen")
+ERLEDIGT = {GELOEST: "completed", ZURUECK: "not_planned"}
 LABELS = {
+    ENTSCHEID: ("d93f0b", "Widerspruch zu Bestehendem, der Kunde muss entscheiden"),
     NEU: ("1d76db", "Erfasst, noch nicht geprüft"),
     RUECKFRAGE: ("fbca04", "Der Entwickler braucht eine Antwort vom Kunden"),
     IN_ARBEIT: ("8250df", "Als Story aufgenommen"),
     GELOEST: ("0e8a16", "Umgesetzt und zurückgemeldet"),
+    ZURUECK: ("8c959f", "Vom Kunden zurückgezogen, wird nicht umgesetzt"),
 }
 # Typ -> (Absender, Überschrift). Die Überschrift ist nötig, weil Kunde und
 # Entwickler auf GitHub unter demselben Konto erscheinen können.
 TYPEN = {
     "anforderung": ("kunde", None),
+    "entscheid": ("kunde", "Entscheid des Kunden"),
     "antwort": ("kunde", "Antwort des Kunden"),
+    "frage": ("kunde", "Frage des Kunden"),
     "ergaenzung": ("kunde", "Ergänzung des Kunden"),
     "nicht-geloest": ("kunde", "Der Kunde meldet: noch nicht gelöst"),
+    "zurueckgezogen": ("kunde", "Der Kunde zieht die Anforderung zurück"),
+    "mitteilung": ("entwickler", "Mitteilung des Entwicklers"),
     "rueckfrage": ("entwickler", "Rückfrage des Entwicklers"),
     "uebernommen": ("entwickler", "In Arbeit"),
     "geloest": ("entwickler", "Gelöst"),
@@ -40,13 +51,22 @@ TYPEN = {
 MARKE = re.compile(r"<!-- klario:([a-z-]+) -->")
 
 
+# Dateien, die als Wissen gelten.
+WISSEN = (".md", ".mdx", ".txt", ".adoc", ".rst")
+
+
 class Fehler(Exception):
-    pass
+    def __init__(self, text, code=None):
+        super().__init__(text)
+        self.code = code
 
 
 class GitHub:
     def __init__(self, config=None):
         daten = {}
+        beigelegt = Path(__file__).resolve().parent.parent / "klario.json"
+        if not config and not os.environ.get("KLARIO_REPO") and beigelegt.exists():
+            config = beigelegt
         if config:
             try:
                 with open(config, encoding="utf-8") as f:
@@ -82,7 +102,7 @@ class GitHub:
                 text = json.loads(text)["message"]
             except (ValueError, KeyError, TypeError):
                 text = text[:200]
-            raise Fehler(f"GitHub meldet {e.code}: {text}{hinweis(e.code)}")
+            raise Fehler(f"GitHub meldet {e.code}: {text}{hinweis(e.code)}", e.code)
         except OSError as e:
             raise Fehler(
                 f"GitHub ist nicht erreichbar ({getattr(e, 'reason', e)}). Möglicherweise ist "
@@ -96,7 +116,8 @@ class GitHub:
         r = subprocess.run(befehl, capture_output=True, text=True,
                            input=None if daten is None else json.dumps(daten))
         if r.returncode:
-            raise Fehler(f"GitHub meldet: {r.stderr.strip()[:300]}")
+            code = re.search(r"HTTP (\d+)", r.stderr)
+            raise Fehler(f"GitHub meldet: {r.stderr.strip()[:300]}", int(code[1]) if code else None)
         return json.loads(r.stdout)
 
     def alle(self, pfad):
@@ -112,7 +133,7 @@ class GitHub:
 def hinweis(code):
     return {
         401: " Das Token ist ungültig oder abgelaufen.",
-        403: " Dem Token fehlt eine Berechtigung (nötig: Issues lesen und schreiben), "
+        403: " Dem Token fehlt eine Berechtigung (nötig: Issues lesen und schreiben, Contents lesen), "
              "oder das Netzwerk sperrt den Zugriff.",
         404: " Repo oder Anforderung gibt es nicht, oder das Token hat keinen Zugriff.",
         410: " Im Dokumentationsrepo sind Issues ausgeschaltet.",
@@ -174,8 +195,8 @@ def sichere_labels(gh):
 def setze_stand(gh, issue, neu):
     """Genau ein Klario-Label setzen, andere Labels behalten."""
     daten = {"labels": [n for n in namen(issue) if n not in LABELS] + [neu]}
-    if neu == GELOEST:
-        daten.update(state="closed", state_reason="completed")
+    if neu in ERLEDIGT:
+        daten.update(state="closed", state_reason=ERLEDIGT[neu])
     elif issue["state"] == "closed":
         daten["state"] = "open"
     ergebnis = gh.ruf("PATCH", f"/issues/{issue['number']}", daten)
@@ -199,12 +220,60 @@ def melde(gh, issue, art, text, neu=None):
     print(f"#{nr} {issue['title']}: Kommentar gespeichert, Stand «{neu or stand(issue)}».")
 
 
+def wissensdateien(gh, repo):
+    try:
+        baum = gh.ruf("GET", f"/git/trees/{repo['default_branch']}?recursive=1")
+    except Fehler as e:
+        if e.code == 409:  # Das Repo enthält noch keine Dateien.
+            return []
+        raise Fehler(f"Die Dokumentation ist nicht lesbar, ein Abgleich ist nicht möglich. {e}", e.code)
+    if baum.get("truncated"):
+        raise Fehler("Die Dokumentation ist zu gross, GitHub liefert sie nicht vollständig.")
+    return [x for x in baum["tree"]
+            if x["type"] == "blob" and x["path"].lower().endswith(WISSEN)]
+
+
+def cmd_wissen(gh, a):
+    """Dokumentation und alle Anforderungen als Dateien zum Durchsuchen ablegen."""
+    dateien = wissensdateien(gh, gh.ruf("GET", ""))
+    issues = [i for i in gh.alle("/issues?state=all")
+              if "pull_request" not in i and set(namen(i)) & set(LABELS)]
+    kommentare = {}
+    for k in gh.alle("/issues/comments") if issues else []:
+        kommentare.setdefault(int(k["issue_url"].rsplit("/", 1)[1]), []).append(k)
+
+    ziel = Path(tempfile.mkdtemp(prefix="klario-wissen-")).resolve()
+    print(f"Ordner: {ziel}\n\nDokumentation:")
+    for x in dateien:
+        datei = (ziel / "dokumentation" / x["path"]).resolve()
+        if ziel not in datei.parents:
+            raise Fehler(f"Unerlaubter Dateipfad im Repo: {x['path']}")
+        datei.parent.mkdir(parents=True, exist_ok=True)
+        inhalt = base64.b64decode(gh.ruf("GET", f"/git/blobs/{x['sha']}")["content"])
+        datei.write_bytes(inhalt)
+        print(f"  dokumentation/{x['path']} ({len(inhalt)} Zeichen)")
+    if not dateien:
+        print("  keine")
+
+    print("\nAnforderungen, neueste zuerst:")
+    (ziel / "anforderungen").mkdir()
+    for i in sorted(issues, key=lambda i: -i["number"]):
+        name = f"anforderungen/{i['number']:04}.md"
+        verlauf = "\n".join(beitrag(k) for k in kommentare.get(i["number"], []))
+        (ziel / name).write_text(f"{kopf(i)}\n{verlauf}\n", encoding="utf-8")
+        print(f"  {name} | {stand(i)} | {i['created_at'][:10]} | {i['title']}")
+    if not issues:
+        print("  keine")
+
+
 def cmd_pruefen(gh, a):
     repo = gh.ruf("GET", "")
     if not repo.get("has_issues", True):
         raise Fehler("Im Dokumentationsrepo sind Issues ausgeschaltet.")
     sichere_labels(gh)
+    dateien = wissensdateien(gh, repo)
     print(f"Verbindung zu {gh.repo} steht, die Labels sind vorhanden.")
+    print(f"Dokumentation: {len(dateien)} Textdateien lesbar.")
     if not repo.get("private"):
         print("WARNUNG: Dieses Repo ist öffentlich. Alle können die Anforderungen lesen.")
 
@@ -215,10 +284,10 @@ def cmd_liste(gh, a):
     if a.stand:
         issues = [i for i in issues if a.stand in namen(i)]
     elif not a.alle:
-        issues = [i for i in issues if stand(i) != GELOEST]
+        issues = [i for i in issues if stand(i) not in ERLEDIGT]
     for i in issues:
         zeile = f"#{i['number']} | {stand(i)} | {i['title']} | geändert {i['updated_at'][:10]}"
-        if stand(i) != GELOEST and i.get("comments"):
+        if stand(i) not in ERLEDIGT and i.get("comments"):
             t = typ(gh.alle(f"/issues/{i['number']}/comments")[-1]["body"])
             zeile += f" | zuletzt: {TYPEN[t][1] if t else 'Kommentar direkt auf GitHub'}"
         print(zeile)
@@ -226,25 +295,54 @@ def cmd_liste(gh, a):
         print("Keine Anforderungen gefunden.")
 
 
+def kopf(i):
+    return (f"#{i['number']} {i['title']}\nStand: {stand(i)}\nErfasst: {i['created_at'][:10]}\n"
+            f"Link: {i['html_url']}\n\n{ohne_marke(i['body'])}")
+
+
+def beitrag(k):
+    t = typ(k["body"])
+    wer = TYPEN[t][0] if t else f"direkt auf GitHub, Konto {k['user']['login']}"
+    return f"\n--- {k['created_at'][:10]}, {wer}\n{ohne_marke(k['body'])}"
+
+
 def cmd_zeigen(gh, a):
-    i = hole(gh, a.nr)
-    print(f"#{i['number']} {i['title']}\nStand: {stand(i)}\nErfasst: {i['created_at'][:10]}\n"
-          f"Link: {i['html_url']}\n\n{ohne_marke(i['body'])}")
+    print(kopf(hole(gh, a.nr)))
     for k in gh.alle(f"/issues/{a.nr}/comments"):
-        t = typ(k["body"])
-        wer = TYPEN[t][0] if t else f"direkt auf GitHub, Konto {k['user']['login']}"
-        print(f"\n--- {k['created_at'][:10]}, {wer}\n{ohne_marke(k['body'])}")
+        print(beitrag(k))
+
+
+def braucht_abgleich(text):
+    """Ohne Abgleich mit dem bestehenden Wissen geht nichts an den Entwickler."""
+    if not re.search(r"^## Abgleich\s*\n+\s*[^#\s]", text, re.M):
+        raise Fehler("Der Abschnitt «## Abgleich» fehlt oder ist leer. Prüfe die Anforderung zuerst "
+                     "mit «wissen» gegen das Bestehende. Nichts gespeichert.")
 
 
 def cmd_erfassen(gh, a):
     text = lies(a.datei)
+    braucht_abgleich(text)
+    neu = ENTSCHEID if a.entscheid_offen else NEU
     sichere_labels(gh)
     i = gh.ruf("POST", "/issues", {
-        "title": a.titel.strip(), "body": f"<!-- klario:anforderung -->\n{text}", "labels": [NEU]})
-    if stand(i) != NEU:
+        "title": a.titel.strip(), "body": f"<!-- klario:anforderung -->\n{text}", "labels": [neu]})
+    if stand(i) != neu:
         raise Fehler(f"#{i['number']} ist gespeichert, aber ohne Label. Nicht nochmals erfassen. "
                      "Dem Token fehlen vermutlich Schreibrechte.")
-    print(f"Erfasst als #{i['number']}: {i['title']}\n{i['html_url']}")
+    print(f"Erfasst als #{i['number']}, Stand «{neu}»: {i['title']}\n{i['html_url']}")
+
+
+def cmd_entscheiden(gh, a):
+    i, text = hole(gh, a.nr), lies(a.datei)
+    erwarte(i, ENTSCHEID)
+    anforderung = lies(a.anforderung)
+    braucht_abgleich(anforderung)
+    # Zuerst der Text: Bricht es danach ab, bleibt der Entscheid offen und wiederholbar.
+    daten = {"body": f"<!-- klario:anforderung -->\n{anforderung}"}
+    if a.titel:
+        daten["title"] = i["title"] = a.titel.strip()
+    gh.ruf("PATCH", f"/issues/{a.nr}", daten)
+    melde(gh, i, "entscheid", text, NEU)
 
 
 def cmd_antworten(gh, a):
@@ -253,12 +351,22 @@ def cmd_antworten(gh, a):
         erwarte(i, GELOEST)
         return melde(gh, i, "nicht-geloest", text, NEU)
     if stand(i) != RUECKFRAGE:
-        return melde(gh, i, "ergaenzung", text)
+        return melde(gh, i, "frage" if a.frage else "ergaenzung", text)
     # Besteht schon eine Story, geht es mit «In Arbeit» weiter.
     arten = [typ(k["body"]) for k in gh.alle(f"/issues/{a.nr}/comments")]
     relevant = [t for t in arten if t in ("uebernommen", "nicht-geloest")]
     neu = IN_ARBEIT if relevant and relevant[-1] == "uebernommen" else NEU
-    melde(gh, i, "antwort", text, neu)
+    melde(gh, i, "frage" if a.frage else "antwort", text, neu)
+
+
+def cmd_zurueckziehen(gh, a):
+    i, text = hole(gh, a.nr), lies(a.datei)
+    erwarte(i, ENTSCHEID, NEU, RUECKFRAGE, IN_ARBEIT)
+    melde(gh, i, "zurueckgezogen", text, ZURUECK)
+
+
+def cmd_mitteilen(gh, a):
+    melde(gh, hole(gh, a.nr), "mitteilung", lies(a.datei))
 
 
 def cmd_fragen(gh, a):
@@ -302,14 +410,24 @@ def main():
         return b
 
     befehl("pruefen", cmd_pruefen, "Verbindung prüfen, Labels anlegen", nr=False)
+    befehl("wissen", cmd_wissen, "Dokumentation und Anforderungen herunterladen", nr=False)
     b = befehl("liste", cmd_liste, "Offene Anforderungen auflisten", nr=False)
     b.add_argument("--stand", choices=list(LABELS))
-    b.add_argument("--alle", action="store_true", help="auch gelöste")
+    b.add_argument("--alle", action="store_true", help="auch gelöste und zurückgezogene")
     befehl("zeigen", cmd_zeigen, "Anforderung mit Verlauf zeigen")
     b = befehl("erfassen", cmd_erfassen, "Kunde: neue Anforderung", nr=False, datei=True)
     b.add_argument("--titel", required=True)
+    b.add_argument("--entscheid-offen", action="store_true",
+                   help="Widerspruch noch nicht entschieden, geht noch nicht an den Entwickler")
+    b = befehl("entscheiden", cmd_entscheiden, "Kunde: offenen Widerspruch entscheiden", datei=True)
+    b.add_argument("--anforderung", required=True, help="Datei mit dem angepassten Text der Anforderung")
+    b.add_argument("--titel", help="neuer Titel, falls der alte nicht mehr stimmt")
     b = befehl("antworten", cmd_antworten, "Kunde: antworten oder ergänzen", datei=True)
-    b.add_argument("--nicht-geloest", action="store_true", help="gelöste Anforderung wieder öffnen")
+    art = b.add_mutually_exclusive_group()
+    art.add_argument("--nicht-geloest", action="store_true", help="gelöste Anforderung wieder öffnen")
+    art.add_argument("--frage", action="store_true", help="der Kunde fragt den Entwickler etwas")
+    befehl("zurueckziehen", cmd_zurueckziehen, "Kunde: Anforderung zurückziehen", datei=True)
+    befehl("mitteilen", cmd_mitteilen, "Entwickler: Mitteilung ohne neuen Stand", datei=True)
     befehl("fragen", cmd_fragen, "Entwickler: Rückfrage stellen", datei=True)
     befehl("uebernehmen", cmd_uebernehmen, "Entwickler: als Story aufgenommen", datei=False)
     befehl("geloest", cmd_geloest, "Entwickler: gelöst melden", datei=True)
