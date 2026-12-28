@@ -1,0 +1,9 @@
+{
+  "name": "klario-kunde",
+  "displayName": "Klario für Kunden",
+  "description": "Fragen zum Produkt stellen, Anforderungen erfassen, offene Fragen beantworten und den Stand abfragen.",
+  "author": {
+    "name": "stuwi"
+  },
+  "repository": "https://github.com/stuwi/klario-skills"
+}

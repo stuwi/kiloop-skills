@@ -1,11 +1,11 @@
 # Klario-Skills
 
-Zwei Skills für Claude, die Kunde und Entwickler über ein gemeinsames Dokumentationsrepo verbinden.
+Zwei Skills für Claude, die Kunde und Entwickler über ein gemeinsames Dokumentationsrepo verbinden. Dieses Repo ist zugleich ein Plugin-Marktplatz: Claude installiert die Skills direkt von hier und kann sie aktuell halten.
 
-| Skill | Für wen | Aufgabe |
-| --- | --- | --- |
-| [klario-anforderung-erfassen](skills/klario-anforderung-erfassen/SKILL.md) | Kunde | Fragen zum Produkt stellen, Anforderungen per Text oder Sprache erfassen, gegen das Bestehende prüfen, Widersprüche entscheiden, offene Fragen abholen und beantworten, Stand abfragen |
-| [klario-anforderungen-abarbeiten](skills/klario-anforderungen-abarbeiten/SKILL.md) | Entwickler | Anforderungen prüfen, als Story aufnehmen, rückfragen, gelöst melden |
+| Skill | Plugin | Für wen | Aufgabe |
+| --- | --- | --- | --- |
+| [klario-anforderung-erfassen](plugins/klario-kunde/skills/klario-anforderung-erfassen/SKILL.md) | Klario für Kunden (`klario-kunde`) | Kunde | Fragen zum Produkt stellen, Anforderungen per Text oder Sprache erfassen, gegen das Bestehende prüfen, Widersprüche entscheiden, offene Fragen abholen und beantworten, Stand abfragen |
+| [klario-anforderungen-abarbeiten](plugins/klario-entwickler/skills/klario-anforderungen-abarbeiten/SKILL.md) | Klario für Entwickler (`klario-entwickler`) | Entwickler | Anforderungen prüfen, als Story aufnehmen, rückfragen, gelöst melden |
 
 Jede Anforderung ist ein Issue im Dokumentationsrepo, auf GitHub oder auf einem eigenen Server mit Forgejo, und trägt genau eines der Labels «Entscheid offen», «Neue Anforderung», «Rückfrage», «In Arbeit», «Gelöst» oder «Zurückgezogen».
 
@@ -52,7 +52,9 @@ Der Kunde braucht kein eigenes Konto. Seine Einträge erscheinen unter dem Konto
 
 ### 3. Claude des Kunden
 
-1. Den Ordner `skills/klario-anforderung-erfassen` als ZIP packen und in Claude als Skill hochladen.
+1. In Claude unter [Plugins](https://claude.ai/customize/plugins) **Add → Add marketplace** wählen, `stuwi/klario-skills` eingeben und danach nur **Klario für Kunden** hinzufügen. Für neue Fassungen beim Marktplatz **Sync automatically** einschalten oder **Check for updates** wählen. Wurde der Skill früher als Datei hochgeladen, diese Fassung vorher entfernen, sonst ist er doppelt da.
+
+   In Team- und Enterprise-Konten kann die Verwaltung eigene Marktplätze sperren. Dann den Ordner `plugins/klario-kunde/skills/klario-anforderung-erfassen` als ZIP packen und als Skill hochladen.
 2. In den Einstellungen von Claude den Netzwerkzugriff auf den Server freigeben: bei Forgejo dessen Adresse, zum Beispiel `git.example.ch`, bei GitHub `api.github.com`. Ohne diese Freigabe kann der Skill nichts übermitteln.
 3. Ein Claude-Projekt für den Kunden anlegen und die Verbindung in den Projektanweisungen hinterlegen:
 
@@ -71,7 +73,14 @@ Wo Umgebungsvariablen möglich sind, gehen auch `KLARIO_REPO`, `KLARIO_ORDNER` u
 
 ### 4. Entwickler
 
-Ordner `skills/klario-anforderungen-abarbeiten` nach `.claude/skills/` im Entwicklungsrepo oder nach `~/.claude/skills/` kopieren. `KLARIO_REPO` und bei Bedarf `KLARIO_ORDNER` setzen, dazu `KLARIO_TOKEN`. Bei GitHub genügt auch ein angemeldetes `gh`.
+In claude.ai gleich wie beim Kunden, aber mit **Klario für Entwickler**. Das Plugin steht dann auch in Claude Code bereit. Nur in Claude Code geht es so:
+
+```sh
+claude plugin marketplace add stuwi/klario-skills
+claude plugin install klario-entwickler@klario
+```
+
+Danach `KLARIO_REPO` und bei Bedarf `KLARIO_ORDNER` setzen, dazu `KLARIO_TOKEN`. Bei GitHub genügt auch ein angemeldetes `gh`.
 
 **Dieses Repo enthält nie Tokens oder Kundendaten.**
 

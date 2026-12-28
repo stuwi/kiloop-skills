@@ -1,0 +1,9 @@
+{
+  "name": "klario-entwickler",
+  "displayName": "Klario für Entwickler",
+  "description": "Anforderungen der Kunden prüfen, als Story aufnehmen, rückfragen und als gelöst melden.",
+  "author": {
+    "name": "stuwi"
+  },
+  "repository": "https://github.com/stuwi/klario-skills"
+}

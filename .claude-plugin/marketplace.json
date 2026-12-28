@@ -1,0 +1,21 @@
+{
+  "name": "klario",
+  "description": "Skills für Klario: Anforderungen zwischen Kunde und Entwickler",
+  "owner": {
+    "name": "stuwi"
+  },
+  "plugins": [
+    {
+      "name": "klario-kunde",
+      "displayName": "Klario für Kunden",
+      "description": "Fragen zum Produkt stellen, Anforderungen erfassen, offene Fragen beantworten und den Stand abfragen.",
+      "source": "./plugins/klario-kunde"
+    },
+    {
+      "name": "klario-entwickler",
+      "displayName": "Klario für Entwickler",
+      "description": "Anforderungen der Kunden prüfen, als Story aufnehmen, rückfragen und als gelöst melden.",
+      "source": "./plugins/klario-entwickler"
+    }
+  ]
+}

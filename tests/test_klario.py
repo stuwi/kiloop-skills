@@ -11,10 +11,10 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from fake_git import neuer_server
 
-SKILLS = Path(__file__).parent.parent / "skills"
+PLUGINS = Path(__file__).parent.parent / "plugins"
 TEXT = "Text\n\n## Abgleich\nKein Widerspruch zum Bestehenden gefunden."
-SKRIPTE = [SKILLS / n / "scripts/klario.py" for n in
-           ("klario-anforderung-erfassen", "klario-anforderungen-abarbeiten")]
+SKRIPTE = [PLUGINS / n / "scripts/klario.py" for n in
+           ("klario-kunde/skills/klario-anforderung-erfassen", "klario-entwickler/skills/klario-anforderungen-abarbeiten")]
 
 
 class GitHub(unittest.TestCase):
