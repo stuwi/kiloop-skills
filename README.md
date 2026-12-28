@@ -4,7 +4,7 @@ Zwei Skills für Claude, die Kunde und Entwickler über ein gemeinsames Dokument
 
 | Skill | Für wen | Aufgabe |
 | --- | --- | --- |
-| [klario-anforderung-erfassen](skills/klario-anforderung-erfassen/SKILL.md) | Kunde | Fragen zum Produkt stellen, Anforderungen per Text oder Sprache erfassen, gegen das Bestehende prüfen, Widersprüche entscheiden, Rückfragen beantworten, Stand abfragen |
+| [klario-anforderung-erfassen](skills/klario-anforderung-erfassen/SKILL.md) | Kunde | Fragen zum Produkt stellen, Anforderungen per Text oder Sprache erfassen, gegen das Bestehende prüfen, Widersprüche entscheiden, offene Fragen abholen und beantworten, Stand abfragen |
 | [klario-anforderungen-abarbeiten](skills/klario-anforderungen-abarbeiten/SKILL.md) | Entwickler | Anforderungen prüfen, als Story aufnehmen, rückfragen, gelöst melden |
 
 Jede Anforderung ist ein GitHub Issue im Dokumentationsrepo und trägt genau eines der Labels «Entscheid offen», «Neue Anforderung», «Rückfrage», «In Arbeit», «Gelöst» oder «Zurückgezogen».
@@ -42,17 +42,19 @@ Der Kunde braucht so kein eigenes GitHub-Konto. Auf GitHub erscheinen seine Eint
 
 ### 3. Claude des Kunden
 
-1. Eine Kopie des Ordners `skills/klario-anforderung-erfassen` erstellen und darin die Datei `klario.json` anlegen:
+1. Den Ordner `skills/klario-anforderung-erfassen` als ZIP packen und in Claude als Skill hochladen.
+2. Netzwerkzugriff auf `api.github.com` in den Einstellungen von Claude freigeben. Ohne diese Freigabe kann der Skill nichts übermitteln.
+3. Ein Claude-Projekt für den Kunden anlegen und die Verbindung in den Projektanweisungen hinterlegen:
 
-   ```json
-   {"repo": "konto/name", "token": "github_pat_..."}
+   ```text
+   Klario-Dokumentationsrepo: konto/name
+   Klario-Token: github_pat_...
    ```
 
-   Den Ordner als ZIP packen und im Claude-Konto des Kunden als Skill hochladen. Das Paket enthält das Token lesbar: nur diesem Kunden geben, nie in ein Repo legen. Wer es hat, kann das Dokumentationsrepo dieses einen Kunden lesen und dort Anforderungen ändern. Bei Verdacht das Token auf GitHub löschen und ein neues Paket ausgeben.
-2. Netzwerkzugriff auf `api.github.com` in den Einstellungen von Claude freigeben. Ohne diese Freigabe kann der Skill nichts übermitteln.
-Danach funktioniert der Skill in jedem Chat des Kunden, auch in einem, den ein Link aus der Klario-App öffnet.
+   Wer die Projektanweisungen lesen kann, sieht auch das Token. Damit lässt sich das Dokumentationsrepo dieses einen Kunden lesen und dort Anforderungen ändern. Bei Verdacht das Token auf GitHub löschen und ein neues eintragen.
+4. Den Link zu diesem Projekt in der Klario-App beim Kunden hinterlegen.
 
-Ohne `klario.json` lässt sich die Verbindung auch in den Anweisungen eines Claude-Projekts hinterlegen («Klario-Dokumentationsrepo: konto/name» und «Klario-Token: …»). Dann läuft der Skill aber nur in diesem Projekt. Wo Umgebungsvariablen möglich sind, gehen auch `KLARIO_REPO` und `KLARIO_TOKEN`.
+Wo Umgebungsvariablen möglich sind, gehen auch `KLARIO_REPO` und `KLARIO_TOKEN`. Soll der Skill ohne Projekt in jedem Chat laufen, kann dem Paket eine `klario.json` mit `{"repo": "...", "token": "..."}` beiliegen. Dieses Paket nur dem einen Kunden geben und nie in ein Repo legen.
 
 ### 4. Entwickler
 
@@ -62,23 +64,13 @@ Ordner `skills/klario-anforderungen-abarbeiten` nach `.claude/skills/` im Entwic
 
 ## Links aus der Klario-App
 
-Die App ist nur zum Lesen da. Für alles andere öffnet sie Claude mit einem vorbereiteten Text, den der Kunde selbst absendet:
+Die App ist nur zum Lesen da. Für alles andere öffnet ein Link das Claude-Projekt des Kunden. Ein vorbereiteter Text lässt sich dabei nicht mitgeben (von stuwi getestet). Darum holt der Skill dort selbst alles ab, was auf den Kunden wartet, zeigt es einheitlich an und führt durch die Antworten. Der Kunde schreibt zum Beispiel «offene Fragen».
+
+Will die App den Kunden direkt zu einer bestimmten Anforderung führen, kann sie diesen Text zum Kopieren anbieten:
 
 ```text
-https://claude.ai/new?q=<Text, URL-codiert>
+Klario-Anforderung #12 «Titel» (konto/name): Ich möchte die Rückfrage beantworten.
 ```
-
-| Anlass | Text |
-| --- | --- |
-| Rückfrage | `Klario-Anforderung #12 «Titel» (konto/name): Ich möchte die Rückfrage beantworten.` |
-| Entscheid | `Klario-Anforderung #12 «Titel» (konto/name): Ich möchte entscheiden, was gelten soll.` |
-| Frage | `Klario-Anforderung #12 «Titel» (konto/name): Ich habe eine Frage dazu.` |
-| Ergänzung | `Klario-Anforderung #12 «Titel» (konto/name): Ich möchte etwas ergänzen.` |
-| Reklamation | `Klario-Anforderung #12 «Titel» (konto/name): Das funktioniert noch nicht.` |
-| Neues | `Klario (konto/name): Ich habe eine neue Anforderung.` |
-| Produktfrage | `Klario (konto/name): Ich habe eine Frage zum Produkt.` |
-
-Auf Android getestet. Für Claude Desktop [dokumentiert](https://support.claude.com/en/articles/14729294-open-claude-desktop-with-a-link) ist die Form `claude://claude.ai/new?q=…`. Weil die Links für Handys nicht offiziell dokumentiert sind, sollte die App den Text zusätzlich zum Kopieren anbieten.
 
 ## Format der Beiträge
 

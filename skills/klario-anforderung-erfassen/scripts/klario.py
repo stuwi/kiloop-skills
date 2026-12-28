@@ -306,6 +306,33 @@ def beitrag(k):
     return f"\n--- {k['created_at'][:10]}, {wer}\n{ohne_marke(k['body'])}"
 
 
+def cmd_offen(gh, a):
+    """Alles, was auf den Kunden wartet, mit dem Text der offenen Frage."""
+    gruppen = {"RÜCKFRAGE": [], "ENTSCHEID": [], "MITTEILUNG": []}
+    for i in gh.alle("/issues?state=all"):
+        if "pull_request" in i or not set(namen(i)) & set(LABELS):
+            continue
+        s = stand(i)
+        if s not in (RUECKFRAGE, ENTSCHEID) and not i.get("comments"):
+            continue
+        verlauf = gh.alle(f"/issues/{i['number']}/comments")
+        if s == RUECKFRAGE:
+            # Alles ab der letzten Rückfrage. Fehlt sie, wurde direkt auf GitHub gefragt.
+            ab = max((n for n, k in enumerate(verlauf) if typ(k["body"]) == "rueckfrage"), default=0)
+            gruppen["RÜCKFRAGE"].append((i, verlauf[ab:]))
+        elif s == ENTSCHEID:
+            gruppen["ENTSCHEID"].append((i, verlauf))
+        elif typ(verlauf[-1]["body"]) == "mitteilung":
+            gruppen["MITTEILUNG"].append((i, verlauf[-1:]))
+    for art, eintraege in gruppen.items():
+        for i, verlauf in sorted(eintraege, key=lambda e: e[0]["number"]):
+            print(f"=== {art} #{i['number']} {i['title']}")
+            if art == "ENTSCHEID":
+                print(ohne_marke(i["body"]))
+            print("\n".join(beitrag(k).strip() for k in verlauf) + "\n")
+    print("Offen: " + ", ".join(f"{len(e)} {art}" for art, e in gruppen.items()))
+
+
 def cmd_zeigen(gh, a):
     print(kopf(hole(gh, a.nr)))
     for k in gh.alle(f"/issues/{a.nr}/comments"):
@@ -414,6 +441,7 @@ def main():
     b = befehl("liste", cmd_liste, "Offene Anforderungen auflisten", nr=False)
     b.add_argument("--stand", choices=list(LABELS))
     b.add_argument("--alle", action="store_true", help="auch gelöste und zurückgezogene")
+    befehl("offen", cmd_offen, "Kunde: alles, was auf ihn wartet", nr=False)
     befehl("zeigen", cmd_zeigen, "Anforderung mit Verlauf zeigen")
     b = befehl("erfassen", cmd_erfassen, "Kunde: neue Anforderung", nr=False, datei=True)
     b.add_argument("--titel", required=True)

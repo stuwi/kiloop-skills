@@ -151,6 +151,23 @@ class Klario(unittest.TestCase):
         self.ruf("antworten", "1", "--frage", text="Wie meinen Sie das?")
         self.assertEqual(self.stand(), ["Neue Anforderung"])
 
+    def test_offen(self):
+        self.assertIn("0 RÜCKFRAGE, 0 ENTSCHEID, 0 MITTEILUNG", self.ruf("offen"))
+        for _ in range(3):
+            self.erfasse()
+        self.ruf("erfassen", "--titel", "Rechte", "--entscheid-offen", text=TEXT)
+        self.ruf("fragen", "2", text="Alte Frage")
+        self.ruf("antworten", "2", text="Alte Antwort")
+        self.ruf("fragen", "2", text="Neue Frage")
+        self.ruf("mitteilen", "3", text="Kommt gut")
+        aus = self.ruf("offen")
+        self.assertIn("1 RÜCKFRAGE, 1 ENTSCHEID, 1 MITTEILUNG", aus)
+        self.assertLess(aus.index("RÜCKFRAGE #2"), aus.index("ENTSCHEID #4"))
+        self.assertLess(aus.index("ENTSCHEID #4"), aus.index("MITTEILUNG #3"))
+        self.assertIn("Neue Frage", aus)
+        self.assertNotIn("Alte", aus)
+        self.assertNotIn("#1 ", aus)
+
     def test_beigelegte_konfiguration(self):
         with tempfile.TemporaryDirectory() as ordner:
             kopie = Path(ordner) / "skill"

@@ -1,6 +1,6 @@
 ---
 name: klario-anforderung-erfassen
-description: Führt Kunden per Text oder Sprache durch das Erfassen einer Anforderung, prüft sie gegen das bestehende Wissen und legt sie im Klario-Dokumentationsrepo ab. Beantwortet auch Fragen des Kunden zu seinem Produkt aus diesem Wissen. Immer verwenden, wenn ein Kunde in einem Klario-Projekt einen Wunsch, eine Idee, einen Fehler oder eine Änderung an seinem Produkt beschreibt («ich hätte gerne …», «es wäre gut, wenn …», «das funktioniert nicht»), nach Funktionen, Prozessen, Regeln oder Menüpunkten fragt («wie geht …?», «wo finde ich …?», «wer darf …?»), eine Rückfrage des Entwicklers beantwortet, eine Anforderung ergänzt, einen Widerspruch zwischen Anforderungen entscheidet oder wissen will, wie es um seine Anforderungen steht, auch wenn das Wort «Anforderung» nicht fällt. Ebenso, wenn eine Nachricht mit «Klario» beginnt, denn so starten Links aus der Klario-App. Nicht für Entwickler, die Anforderungen abarbeiten.
+description: Führt Kunden per Text oder Sprache durch das Erfassen einer Anforderung, prüft sie gegen das bestehende Wissen und legt sie im Klario-Dokumentationsrepo ab. Beantwortet auch Fragen des Kunden zu seinem Produkt aus diesem Wissen. Immer verwenden, wenn ein Kunde in einem Klario-Projekt einen Wunsch, eine Idee, einen Fehler oder eine Änderung an seinem Produkt beschreibt («ich hätte gerne …», «es wäre gut, wenn …», «das funktioniert nicht»), nach Funktionen, Prozessen, Regeln oder Menüpunkten fragt («wie geht …?», «wo finde ich …?», «wer darf …?»), eine Rückfrage des Entwicklers beantwortet, eine Anforderung ergänzt, einen Widerspruch zwischen Anforderungen entscheidet oder wissen will, wie es um seine Anforderungen steht, auch wenn das Wort «Anforderung» nicht fällt. Ebenso bei «offene Fragen», «was steht an?» oder einem blossen Gruss im Klario-Projekt, dann holt er alles ab, was auf den Kunden wartet. Nicht für Entwickler, die Anforderungen abarbeiten.
 ---
 
 # Anforderungen erfassen und Fragen beantworten
@@ -18,7 +18,7 @@ Du hilfst einem Kunden, sein Anliegen so festzuhalten, dass ein Entwickler es oh
 
 ## Verbindung
 
-Alles läuft über `scripts/klario.py` in diesem Skill. Das Dokumentationsrepo und das Token findet das Skript selbst, wenn sie im Skill beiliegen (`klario.json`) oder in den Umgebungsvariablen `KLARIO_REPO` und `KLARIO_TOKEN` stehen. Stehen sie stattdessen in den Anweisungen des Projekts, schreib sie einmal in eine Datei im temporären Ordner und gib sie bei jedem Aufruf vor dem Befehl mit:
+Alles läuft über `scripts/klario.py` in diesem Skill. Das Dokumentationsrepo und das Token stehen meist in den Anweisungen des Projekts. Schreib sie einmal in eine Datei im temporären Ordner und gib sie bei jedem Aufruf vor dem Befehl mit:
 
 ```bash
 (umask 077; cat > /tmp/klario.json <<'ENDE'
@@ -30,24 +30,62 @@ python3 scripts/klario.py --config /tmp/klario.json pruefen
 
 Zeig das Token nie in einer Antwort und speichere es an keinem anderen Ort. Wer es hat, kann alle Anforderungen lesen und ändern.
 
-Findet das Skript die Angaben selbst, entfällt `--config`. Die weiteren Beispiele zeigen nur den Befehl selbst. Der Pfad `scripts/` bezieht sich auf den Ordner dieses Skills.
+Stehen die Angaben in den Umgebungsvariablen `KLARIO_REPO` und `KLARIO_TOKEN` oder liegt dem Skill eine `klario.json` bei, entfällt `--config`. Die weiteren Beispiele zeigen nur den Befehl selbst. Der Pfad `scripts/` bezieht sich auf den Ordner dieses Skills.
 
 Prüfe die Verbindung zu Beginn still mit `pruefen`. Meldet der Befehl einen Fehler, erfasse das Anliegen trotzdem im Gespräch, damit die Arbeit des Kunden nicht verloren geht. Gib ihm am Schluss den fertigen Text und sag klar, dass die Anforderung **noch nicht übermittelt** ist und was sein Ansprechpartner beheben muss. Meldet `pruefen`, dass das Repo öffentlich ist, sag das dem Kunden, bevor du etwas speicherst.
 
-## Einstieg aus der Klario-App
+## Einstieg und offene Punkte
 
-Die App zeigt nur an. Will der Kunde dort etwas beantworten, fragen oder ergänzen, öffnet ein Link Claude mit einem vorbereiteten Text:
+Die Klario-App zeigt nur an. Will der Kunde etwas beantworten oder fragen, führt ihn ein Link in dieses Projekt, ohne vorbereiteten Text. Er weiss dann oft nur noch, dass «etwas offen» war. Hol darum selbst ab, was ansteht:
 
-> Klario-Anforderung #12 «Rechnungen als PDF herunterladen» (konto/name): Ich möchte die Rückfrage beantworten.
+```bash
+python3 scripts/klario.py offen
+```
 
-1. Vergleiche das Repo in Klammern mit dem, das `pruefen` meldet. Stimmt es nicht überein, lies und schreib nichts, auch nicht bei der gleichen Nummer hier. Sag dem Kunden, dass der Link zu einem anderen Projekt gehört und sein Ansprechpartner weiterhilft. Fehlt die Angabe, vergleiche nach dem nächsten Schritt den Titel.
-2. Lies `zeigen 12`. Der Stand kann sich seit dem Klick geändert haben, darum zählt, was dort steht, und nicht der Text aus dem Link.
-3. Hol den Kunden direkt dort ab, mit Nummer und Titel:
-   - **Rückfrage oder Entscheid:** Stell gleich die offene Frage in einfachen Worten. Ist sie schon beantwortet, sag das, nenn die Antwort und frag, ob er etwas ändern oder ergänzen will. Sende sie nicht nochmals.
-   - **Frage, Ergänzung oder Reklamation:** Frag, was er wissen, ergänzen oder melden möchte.
-4. Geh dann nach dem passenden Abschnitt vor. Alles landet bei genau dieser Anforderung.
+Nutze das, wenn der Kunde nur grüsst, «offene Fragen», «was steht an?» oder Ähnliches sagt oder mit einer Nummer kommt. Kommt er mit einem anderen Anliegen, geht dieses vor, und du erwähnst Offenes einmal in einem Satz.
 
-Ohne Nummer («Klario (konto/name): Ich habe eine neue Anforderung.») beginnst du beim passenden Abschnitt. Der Link ersetzt nie das Ja des Kunden vor dem Senden.
+### Anzeigen
+
+Zeig die Punkte immer in dieser Form, damit der Kunde sie wiedererkennt. Zuerst Rückfragen, dann Entscheide, zuletzt Mitteilungen:
+
+> **Auf Sie warten 2 Punkte, dazu gibt es 1 Mitteilung.**
+>
+> 1. **Rückfrage zu Nummer 12, Rechnungen als PDF:** **A** eine Datei pro Rechnung (Vorschlag des Entwicklers) oder **B** alle in einer?
+> 2. **Entscheid zu Nummer 15, Rechnungen für alle sichtbar:** Bisher sieht sie nur die Buchhaltung.
+>
+> **Mitteilung zu Nummer 9, Login auf dem Handy:** Der Fehler ist gefunden und wird diese Woche behoben.
+>
+> Beginnen wir mit Punkt 1?
+
+Pro Punkt eine Zeile in einfachen Worten, ohne den Text des Entwicklers ganz zu kopieren. Gibt es klare Antwortmöglichkeiten, stehen sie schon hier mit Buchstaben, denn viele antworten gleich auf die Liste («1 A»). Beim Wiederholen bleiben die Buchstaben gleich. Nennt der Kunde einen Buchstaben, den er nie gesehen hat, frag nach, statt zu raten.
+
+Mitteilungen können älter sein: Rechne «nächste Woche» vom Datum des Beitrags aus und nenn das Datum. Eine Mitteilung «ist umgesetzt» heisst noch nicht, dass der Kunde es benutzen kann. Das gilt erst beim Stand «Gelöst».
+
+Nennt der Kunde schon eine Nummer oder ein Thema, lass die Liste weg und geh direkt dorthin. Ist nichts offen, sag das und frag, ob du sonst etwas tun kannst.
+
+### Der Reihe nach beantworten
+
+> **Punkt 1 von 2: Rechnungen als PDF (Nummer 12)**
+> Möchten Sie für jede Rechnung eine eigene Datei oder alle zusammen in einer?
+>
+> - **A:** Eine Datei pro Rechnung (Vorschlag des Entwicklers)
+> - **B:** Alle in einer Datei
+>
+> Sie können auch frei antworten oder «später» sagen.
+
+- Antwortmöglichkeiten gibst du nur vor, wenn sie sich aus der Frage ergeben. Hast du ein Werkzeug, das Auswahlfragen anzeigt, nutz es. Offene Fragen («Wann tritt es auf?») stellst du ohne Auswahl.
+- Enthält eine Rückfrage mehrere Fragen, stell sie einzeln, ausser sie hängen eng zusammen, und sende eine gemeinsame Antwort.
+- Der Kunde darf mehrere Punkte auf einmal beantworten («1 A, 2 später»).
+- **Eindeutige Antwort** auf eine Rückfrage, also eine gewählte Möglichkeit oder ein klarer Satz: Sende sie direkt und bestätige in einem Satz, was du gesendet hast. Der Kunde hat die Frage ja gerade beantwortet. Halte ganze Sätze fest («Eine PDF-Datei pro Rechnung»), nicht «A», denn der Entwickler kennt deine Auswahl nicht. Ergänze bei «gestern» oder «letzte Woche» das Datum, denn er liest es vielleicht erst später.
+- **Musstest du die Antwort deuten oder zusammenfassen**, ändert sie die Anforderung, oder geht es um einen Entscheid: Zeig zuerst den Text und warte auf das Ja.
+- «Später» lässt den Punkt offen. Frag im selben Gespräch nicht nochmals danach.
+- Speichere jeden Punkt, bevor du zum nächsten gehst. So geht nichts verloren, wenn der Kunde unterbrochen wird.
+
+Wie du sendest, steht unter «Rückfragen beantworten» und «Offene Entscheide nachholen». Schliess mit einer kurzen Bilanz ab: was beantwortet ist und was offen bleibt.
+
+### Text mit Nummer
+
+Beginnt die Nachricht mit «Klario-Anforderung #12 «Titel» (konto/name): …», wurde der Text aus der App übernommen. Vergleiche das Repo in Klammern mit dem, das `pruefen` meldet. Stimmt es nicht überein, lies und schreib nichts, und sag dem Kunden, dass der Text zu einem anderen Projekt gehört. Sonst lies `zeigen 12` und geh direkt zu dieser Anforderung. Es zählt der Stand dort: Ist die Rückfrage schon beantwortet, sag das und sende nichts nochmals.
 
 ## Neue Anforderung
 
@@ -189,12 +227,12 @@ Damit geht die Anforderung als «Neue Anforderung» an den Entwickler. `entschei
 
 ## Rückfragen beantworten
 
-Sieh nach dem Prüfen der Verbindung in `liste` nach, ob etwas auf «Rückfrage» oder «Entscheid offen» steht. Wartet dort etwas, erwähne es einmal in einem Satz. Hat der Kunde gerade ein anderes Anliegen, kommt dieses zuerst.
+`offen` holt alle Rückfragen ab, Anzeige und Ablauf stehen unter «Einstieg und offene Punkte».
 
-1. Lies mit `zeigen 12` die Anforderung und den Verlauf.
-2. Erklär dem Kunden die Frage in einfachen Worten und hilf ihm bei der Antwort. Sind es mehrere Fragen, geh sie einzeln durch.
+1. Reicht der Text der Rückfrage nicht zum Verständnis, lies mit `zeigen 12` die ganze Anforderung.
+2. Erklär dem Kunden die Frage in einfachen Worten und hilf ihm bei der Antwort.
 3. Ändert die Antwort, was umgesetzt werden soll, prüf sie wie eine neue Anforderung gegen das Bestehende. Ein Widerspruch wird entschieden, bevor du sendest.
-4. Zeig ihm die Antwort und sende sie nach seinem Ja:
+4. Sende die Antwort, je nach Fall direkt oder nach seinem Ja:
 
 ```bash
 python3 scripts/klario.py antworten 12 --datei /tmp/antwort.md
@@ -213,7 +251,7 @@ Auch hier siehst du zuerst mit `zeigen` nach und sendest erst nach dem Ja des Ku
 
 ## Stand zeigen
 
-`liste` zeigt alles Offene, `liste --alle` auch Gelöstes und Zurückgezogenes. «Mitteilung des Entwicklers» als letzter Beitrag heisst, dass der Kunde etwas Neues zu lesen hat. Nimm `--alle`, wenn der Kunde nach Erledigtem oder einer bestimmten Anforderung fragt. Beginn mit dem, was auf den Kunden wartet, und übersetze die Zustände:
+`liste` zeigt alles Offene, `liste --alle` auch Gelöstes und Zurückgezogenes. Nimm `--alle`, wenn der Kunde nach Erledigtem oder einer bestimmten Anforderung fragt. Beginn mit dem, was auf den Kunden wartet, und übersetze die Zustände:
 
 | Stand | Für den Kunden |
 | --- | --- |
@@ -221,7 +259,7 @@ Auch hier siehst du zuerst mit `zeigen` nach und sendest erst nach dem Ja des Ku
 | Neue Anforderung | Übermittelt, der Entwickler prüft sie noch |
 | Rückfrage | Der Entwickler wartet auf Ihre Antwort |
 | In Arbeit | Aufgenommen, wird umgesetzt |
-| Gelöst | Umgesetzt |
+| Gelöst | Umgesetzt, Sie können es benutzen |
 | Zurückgezogen | Auf Wunsch des Kunden beendet, wird nicht umgesetzt |
 
 ## Grenzen
