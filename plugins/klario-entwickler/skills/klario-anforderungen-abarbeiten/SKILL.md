@@ -94,7 +94,7 @@ Schreib so, dass jemand ohne technisches Wissen direkt antworten kann, bei Bedar
 - Nenne bei einem Wunsch wenn möglich zwei konkrete Varianten und deinen Vorschlag. Frag bei einem Fehler nach Zeitpunkt, Ablauf und Gerät.
 - Versprich nichts, was du nicht geprüft hast, auch keine Termine.
 
-> Sollen im PDF alle Rechnungen des Jahres zusammen stehen, oder brauchen Sie pro Rechnung eine Datei? Ich schlage eine Datei pro Rechnung vor, weil Sie sie so einzeln weiterschicken können.
+> Sollen im PDF alle Rechnungen des Jahres zusammen stehen, oder brauchst du pro Rechnung eine Datei? Ich schlage eine Datei pro Rechnung vor, weil du sie so einzeln weiterschicken kannst.
 
 Zeig dem Entwickler den Text vor dem Senden, denn der Kunde liest ihn sofort. Hat er den Wortlaut selbst vorgegeben oder das Senden schon freigegeben, sende direkt.
 
@@ -131,7 +131,9 @@ Der Befehl setzt «Gelöst» und schliesst die Anforderung. Hat sich für den Ku
 ## Regeln für den Verlauf
 
 - Alles, was in der Anforderung steht, liest der Kunde. Internes gehört in die Story.
-- Texte an den Kunden sind in seiner Sprache verfasst und übernehmen die Anrede aus dem Verlauf, im Zweifel «Sie». Auf Deutsch in Schweizer Rechtschreibung, also «ss» statt «ß».
+- Texte an den Kunden (Rückfrage, Mitteilung, Aufnahme, Gelöst) sind in seiner Sprache verfasst, auf Deutsch in Schweizer Rechtschreibung, also «ss» statt «ß».
+- Sprich den Kunden darin auf Deutsch immer mit «du» an, auch wenn er siezt oder der Verlauf siezt. In anderen Sprachen nimmst du die vertrauliche Form, wo es eine gibt. Nur eine andere Anrede in den Projektanweisungen geht vor. «du», «dir» und «dein» schreibst du im Satz klein.
+- In dieser Anleitung bist mit «du» du selbst gemeint, in den Beispieltexten an den Kunden der Kunde.
 - Nutz für Kommentare und Standwechsel immer das Skript. Es kennzeichnet, wer schreibt, und sorgt dafür, dass genau ein Label gesetzt ist. Darauf stützen sich auch der Kunden-Skill und die Klario-App.
 - `status 12 "In Arbeit"` korrigiert nur das Label. Nimm es, wenn das Skript nach einem gespeicherten Kommentar dazu auffordert oder der Entwickler einen falschen Stand berichtigen will.
 - `erfassen`, `entscheiden`, `antworten` und `zurueckziehen` gehören dem Kunden.

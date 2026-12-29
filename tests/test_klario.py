@@ -156,7 +156,7 @@ class GitHub(unittest.TestCase):
         self.assertEqual(self.stand(), ["Neue Anforderung"])
         self.assertIn("Frage des Kunden", self.ruf("liste"))
         self.ruf("fragen", "1", text="Welche?")
-        self.ruf("antworten", "1", "--frage", text="Wie meinen Sie das?")
+        self.ruf("antworten", "1", "--frage", text="Wie meinst du das?")
         self.assertEqual(self.stand(), ["Neue Anforderung"])
 
     def test_offen(self):
