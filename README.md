@@ -52,7 +52,7 @@ Der Kunde braucht kein eigenes Konto. Seine Einträge erscheinen unter dem Konto
 
 ### 3. Claude des Kunden
 
-1. In Claude unter [Plugins](https://claude.ai/customize/plugins) **Add → Add marketplace** wählen, `stuwi/klario-skills` eingeben und danach nur **kiloop für Kunden** hinzufügen. Für neue Fassungen beim Marktplatz **Sync automatically** einschalten oder **Check for updates** wählen. Wurde der Skill früher als Datei hochgeladen, diese Fassung vorher entfernen, sonst ist er doppelt da.
+1. In Claude unter [Plugins](https://claude.ai/customize/plugins) **Add → Add marketplace** wählen, `stuwi/kiloop-skills` eingeben und danach nur **kiloop für Kunden** hinzufügen. Für neue Fassungen beim Marktplatz **Sync automatically** einschalten oder **Check for updates** wählen. Wurde der Skill früher als Datei hochgeladen, diese Fassung vorher entfernen, sonst ist er doppelt da.
 
    In Team- und Enterprise-Konten kann die Verwaltung eigene Marktplätze sperren. Dann den Ordner `plugins/klario-kunde/skills/klario-anforderung-erfassen` als ZIP packen und als Skill hochladen.
 2. In den Einstellungen von Claude den Netzwerkzugriff auf den Server freigeben: bei Forgejo dessen Adresse, zum Beispiel `git.example.ch`, bei GitHub `api.github.com`. Ohne diese Freigabe kann der Skill nichts übermitteln.
@@ -78,7 +78,7 @@ Wo Umgebungsvariablen möglich sind, gehen auch `KLARIO_REPO`, `KLARIO_ORDNER` u
 In claude.ai gleich wie beim Kunden, aber mit **kiloop für Entwickler**. Das Plugin steht dann auch in Claude Code bereit. Nur in Claude Code geht es so:
 
 ```sh
-claude plugin marketplace add stuwi/klario-skills
+claude plugin marketplace add stuwi/kiloop-skills
 claude plugin install klario-entwickler@klario
 ```
 
@@ -125,7 +125,7 @@ Der Text jeder Anforderung und jeder Kommentar aus den Skills beginnt mit einer 
 
 ## Name
 
-Das Produkt heisst seit Dezember 2026 «kiloop», immer kleingeschrieben, vorher «Klario». Technische Namen bleiben, weil installierte Plugins und bestehende Issues daran hängen: das Repo, der Marktplatz `klario`, die Plugins und Skills `klario-…`, `klario.py`, `klario.json`, die Variablen `KLARIO_…` und die Kennzeichnungen `<!-- klario:… -->`. Der Verweis `Klario-Anforderung: konto/repo#12` in bestehenden Stories gilt weiter, neue Stories erhalten `kiloop-Anforderung: konto/repo#12`.
+Das Produkt heisst seit Dezember 2026 «kiloop», immer kleingeschrieben, vorher «Klario». Technische Namen bleiben, weil installierte Plugins und bestehende Issues daran hängen: der Marktplatz `klario`, die Plugins und Skills `klario-…`, `klario.py`, `klario.json`, die Variablen `KLARIO_…` und die Kennzeichnungen `<!-- klario:… -->`. Der Verweis `Klario-Anforderung: konto/repo#12` in bestehenden Stories gilt weiter, neue Stories erhalten `kiloop-Anforderung: konto/repo#12`.
 
 ## Entwickeln
 

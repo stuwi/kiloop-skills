@@ -1,10 +1,10 @@
-# klario-skills
+# kiloop-skills
 
 Regeln für alle, die an diesem Repo arbeiten, Menschen und KI-Werkzeuge. Aufbau und Einrichtung stehen im [README](README.md).
 
 ## Arbeitsweise
 
-Gilt seit dem 29.12.2026 für alle kiloop-Repos (`klario-webapp`, `klario-skills`, `klario-android`), auf Entscheid von stuwi.
+Gilt seit dem 29.12.2026 für alle kiloop-Repos (`kiloop-webapp`, `kiloop-skills`, `kiloop-android`), auf Entscheid von stuwi.
 
 ### Stories und Threads
 
@@ -24,6 +24,31 @@ Gilt seit dem 29.12.2026 für alle kiloop-Repos (`klario-webapp`, `klario-skills
 - Vor dem Merge nach `dev` den neuesten Stand von `dev` holen und nochmals testen. Datenbank-Migrationen bekommen ihre Nummer erst dann.
 - Ist die Story auf `dev`, immer aufräumen: Story-Branch löschen, Thread schliessen.
 - Vor jedem Merge nach `main` das Okay von stuwi holen. Nie direkt auf `main` pushen.
+
+### Status und Art der Issues
+
+Die Labels heissen in allen drei Code-Repos gleich.
+
+| Label | Bedeutung |
+|---|---|
+| `typ:story` | Lieferbares Stück mit Abnahmekriterien |
+| `typ:bug` | Fehler im Verhalten |
+| `typ:frage` | Offene Frage, die einen Entscheid braucht |
+| `typ:epic` | Bündelt mehrere Stories |
+| `typ:experiment` | Kurzer Versuch, beantwortet eine Frage |
+| `status:freigegeben` | Klar und bereit zur Umsetzung |
+| `status:wartet-auf-entscheid` | Unklar, Frage-Issue ist offen, nicht umsetzen |
+| `status:auf-dev` | Umgesetzt und auf `dev` gemergt |
+| `blockiert` | Technik oder Vorarbeit fehlt, nicht für offene Fragen |
+
+- Eine Story trägt höchstens einen Status. Ohne Status ist sie neu und noch nicht geprüft.
+- Ist die Story auf `main`, den Status entfernen und das Issue schliessen.
+- Ein Frage-Issue (`typ:frage`) hat fünf Abschnitte: Frage, Hintergrund, Optionen, Empfehlung, Blockiert. Unter «Blockiert» stehen die Stories, die auf den Entscheid warten.
+
+### Dokumentation
+
+- Die Dokumentation aller Applikationen liegt in [`stuwi/kiloop-doc`](https://github.com/stuwi/kiloop-doc) (privat). Aufbau, Sprache und Regeln dafür stehen in der [AGENTS.md dort](https://github.com/stuwi/kiloop-doc/blob/main/AGENTS.md).
+- Eine Story ist erst fertig, wenn die betroffenen Stellen in `kiloop-doc` nachgeführt sind.
 
 ## In diesem Repo
 
