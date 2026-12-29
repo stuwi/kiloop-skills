@@ -1,21 +1,21 @@
 {
-  "name": "klario",
+  "name": "kiloop",
   "description": "Skills für kiloop: Anforderungen zwischen Kunde und Entwickler",
   "owner": {
     "name": "stuwi"
   },
   "plugins": [
     {
-      "name": "klario-kunde",
+      "name": "kiloop-kunde",
       "displayName": "kiloop für Kunden",
       "description": "Fragen zum Produkt stellen, Anforderungen erfassen, offene Fragen beantworten und den Stand abfragen.",
-      "source": "./plugins/klario-kunde"
+      "source": "./plugins/kiloop-kunde"
     },
     {
-      "name": "klario-entwickler",
+      "name": "kiloop-entwickler",
       "displayName": "kiloop für Entwickler",
       "description": "Anforderungen der Kunden prüfen, als Story aufnehmen, rückfragen und als gelöst melden.",
-      "source": "./plugins/klario-entwickler"
+      "source": "./plugins/kiloop-entwickler"
     }
   ]
 }

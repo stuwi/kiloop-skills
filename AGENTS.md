@@ -55,3 +55,4 @@ Die Labels heissen in allen drei Code-Repos gleich.
 - Vor dem Merge nach `dev`: `python3 -m unittest discover tests`.
 - Claude installiert die Plugins vom Standardbranch `main`. Was dort liegt, geht an Kunden und Entwickler.
 - Dieses Repo ist öffentlich. Es enthält nie Tokens, Kundendaten oder Internes.
+- Neu geschrieben wird nur «kiloop». Welche früheren Schreibweisen weiter gelesen werden, steht im README unter «Name». Diese nicht entfernen, bestehende Anforderungen und Stories hängen daran.

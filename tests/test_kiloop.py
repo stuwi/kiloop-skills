@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -13,8 +14,8 @@ from fake_git import neuer_server
 
 PLUGINS = Path(__file__).parent.parent / "plugins"
 TEXT = "Text\n\n## Abgleich\nKein Widerspruch zum Bestehenden gefunden."
-SKRIPTE = [PLUGINS / n / "scripts/klario.py" for n in
-           ("klario-kunde/skills/klario-anforderung-erfassen", "klario-entwickler/skills/klario-anforderungen-abarbeiten")]
+SKRIPTE = [PLUGINS / n / "scripts/kiloop.py" for n in
+           ("kiloop-kunde/skills/kiloop-anforderung-erfassen", "kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten")]
 
 
 class Name(unittest.TestCase):
@@ -40,10 +41,30 @@ class Name(unittest.TestCase):
             self.assertLessEqual(len(zeile.removeprefix("description: ")), 1024)
 
     def test_alter_name_nur_wo_bewusst(self):
+        """Was nach dem Entfernen der weiter gelesenen Schreibweisen noch «klario» sagt, ist vergessen."""
         wurzel = PLUGINS.parent
-        for datei in [*PLUGINS.rglob("*.json"), *PLUGINS.rglob("*.py"),
-                      wurzel / ".claude-plugin/marketplace.json", wurzel / "AGENTS.md"]:
-            self.assertNotIn("Klario", datei.read_text(encoding="utf-8"), datei)
+        bewusst = re.compile(r"`Klario-(Dokumentationsrepo|Ordner|Token|Anforderung):[^`]*`|«Klario(-Anforderung)?»"
+                             r"|früher Klario|kiloop- oder Klario-Projekt|\(\?:kiloop\|klario\)|tragen «klario»")
+        dateien = [d for d in PLUGINS.rglob("*") if d.is_file() and "__pycache__" not in d.parts]
+        for datei in [*dateien, wurzel / ".claude-plugin/marketplace.json", wurzel / "AGENTS.md"]:
+            self.assertNotIn("klario", str(datei.relative_to(wurzel)).lower())
+            self.assertNotIn("klario", bewusst.sub("", datei.read_text(encoding="utf-8")).lower(), datei)
+
+    def test_namen_der_plugins_und_skills(self):
+        """Marktplatz, Ordner, Plugin und Skill heissen gleich, sonst scheitert das Installieren."""
+        markt = json.loads((PLUGINS.parent / ".claude-plugin/marketplace.json").read_text(encoding="utf-8"))
+        self.assertEqual(markt["name"], "kiloop")
+        self.assertEqual([p["name"] for p in markt["plugins"]], ["kiloop-kunde", "kiloop-entwickler"])
+        for p in markt["plugins"]:
+            ordner = PLUGINS.parent / p["source"]
+            self.assertEqual(ordner.name, p["name"])
+            self.assertEqual(json.loads((ordner / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))["name"], p["name"])
+            for skill in ordner.glob("skills/*/SKILL.md"):
+                self.assertIn(f"\nname: {skill.parent.name}\n", skill.read_text(encoding="utf-8"))
+
+    def test_konfiguration_mit_token_bleibt_draussen(self):
+        zeilen = (PLUGINS.parent / ".gitignore").read_text(encoding="utf-8").splitlines()
+        self.assertLessEqual({"kiloop.json", "klario.json"}, set(zeilen))
 
 
 class GitHub(unittest.TestCase):
@@ -55,9 +76,9 @@ class GitHub(unittest.TestCase):
         self.d = self.server.daten
         self.d.forgejo = self.forgejo
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
-        self.env = {**os.environ, "KLARIO_REPO": self.repo,
-                    "KLARIO_TOKEN": "geheim", "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1",
-                    "KLARIO_API": f"http://127.0.0.1:{self.server.server_port}"}
+        self.env = {**os.environ, "KILOOP_REPO": self.repo,
+                    "KILOOP_TOKEN": "geheim", "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1",
+                    "KILOOP_API": f"http://127.0.0.1:{self.server.server_port}"}
 
     def tearDown(self):
         self.server.shutdown()
@@ -112,9 +133,54 @@ class GitHub(unittest.TestCase):
 
     def test_ergaenzung_laesst_stand(self):
         self.erfasse()
-        self.ruf("antworten", "1", text="Noch etwas <!-- klario:uebernommen -->")
+        self.ruf("antworten", "1", text="Noch etwas <!-- kiloop:uebernommen -->")
         self.assertEqual(self.stand(), ["Neue Anforderung"])
         self.assertNotIn("uebernommen", self.d.comments[1][0]["body"])
+
+    def test_fremde_marken_werden_entfernt(self):
+        """Beide Schreibweisen, auch ineinander verschachtelt."""
+        self.ruf("erfassen", "--titel", "A", text=f"<!-- klario:geloest -->{TEXT}<!-- kiloop:geloest -->")
+        for text in ("a <!-- kiloop:geloest -->", "b <!-- klario:geloest -->",
+                     "c <!-- kil<!-- klario:geloest -->oop:geloest -->",
+                     "d <!-- kla<!-- kiloop:geloest -->rio:geloest -->"):
+            self.ruf("antworten", "1", text=text)
+        for body in [self.d.issues[1]["body"], *(k["body"] for k in self.d.comments[1])]:
+            self.assertNotIn("geloest", body)
+            self.assertEqual(body.count("<!--"), 1)
+        self.ruf("antworten", "1", text="<!-- klario:geloest -->", ok=False)
+        self.assertEqual(len(self.d.comments[1]), 4)
+
+    def alt(self, *nummern):
+        """Beiträge so umschreiben, wie sie vor der Umbenennung entstanden sind."""
+        for n in nummern:
+            ziel = self.d.issues[1] if n is None else self.d.comments[1][n]
+            self.assertIn("<!-- kiloop:", ziel["body"])
+            ziel["body"] = ziel["body"].replace("<!-- kiloop:", "<!-- klario:")
+
+    def test_alte_neue_und_gemischte_marken(self):
+        """uebernommen, rueckfrage: gleiches Ergebnis, egal wer in welcher Schreibweise schrieb."""
+        for alte in ((), (None, 0, 1), (None, 0), (1,)):
+            with self.subTest(alte=alte):
+                self.d.issues.clear()
+                self.d.comments.clear()
+                self.erfasse()
+                self.ruf("uebernehmen", "1")
+                self.ruf("fragen", "1", text="Welche Farbe?")
+                self.alt(*alte)
+                self.assertIn("zuletzt: Rückfrage des Entwicklers", self.ruf("liste"))
+                offen = self.ruf("offen")
+                self.assertIn("1 RÜCKFRAGE", offen)
+                self.assertNotIn("zur Umsetzung aufgenommen", offen)  # erst ab der Rückfrage
+                verlauf = self.ruf("zeigen", "1")
+                self.assertNotIn("<!--", verlauf)
+                self.assertNotIn("direkt im Repo", verlauf)
+                self.assertNotIn("<!--", (self.wissen()[1] / "anforderungen/0001.md").read_text(encoding="utf-8"))
+                self.ruf("antworten", "1", text="Blau")
+                self.assertEqual(self.stand(), ["In Arbeit"])  # «uebernommen» wurde erkannt
+                self.assertTrue(self.d.comments[1][-1]["body"].startswith("<!-- kiloop:antwort -->"))
+                self.ruf("mitteilen", "1", text="Danke")
+                self.alt(*([3] if alte else []))
+                self.assertIn("1 MITTEILUNG", self.ruf("offen"))
 
     def test_falscher_uebergang_aendert_nichts(self):
         self.erfasse()
@@ -160,7 +226,7 @@ class GitHub(unittest.TestCase):
         self.assertEqual(self.stand(), ["Neue Anforderung"])
         self.assertEqual(self.d.issues[1]["title"], "Neuer Titel")
         self.assertIn("A gilt", self.d.issues[1]["body"])
-        self.assertIn("klario:entscheid ", self.d.comments[1][-1]["body"])
+        self.assertIn("kiloop:entscheid ", self.d.comments[1][-1]["body"])
 
     def test_zurueckziehen(self):
         self.erfasse()
@@ -217,9 +283,9 @@ class GitHub(unittest.TestCase):
         with tempfile.TemporaryDirectory() as ordner:
             kopie = Path(ordner) / "skill"
             shutil.copytree(SKRIPTE[0].parent.parent, kopie)
-            (kopie / "klario.json").write_text(json.dumps({"repo": self.repo, "token": "geheim"}))
-            env = {k: v for k, v in self.env.items() if k not in ("KLARIO_REPO", "KLARIO_TOKEN")}
-            r = subprocess.run([sys.executable, kopie / "scripts/klario.py", "liste"],
+            (kopie / "kiloop.json").write_text(json.dumps({"repo": self.repo, "token": "geheim"}))
+            env = {k: v for k, v in self.env.items() if k not in ("KILOOP_REPO", "KILOOP_TOKEN")}
+            r = subprocess.run([sys.executable, kopie / "scripts/kiloop.py", "liste"],
                                capture_output=True, text=True, env=env)
             self.assertEqual(r.returncode, 0, r.stderr)
 
@@ -247,21 +313,21 @@ class GitHub(unittest.TestCase):
 
     def test_wissen_nur_aus_einem_ordner(self):
         self.d.dateien = {"gesamt/a.md": "x", "gesamt2/b.md": "x", "intern.md": "x"}
-        self.env["KLARIO_ORDNER"] = "/gesamt/"
+        self.env["KILOOP_ORDNER"] = "/gesamt/"
         aus = self.wissen()[0]
         self.assertIn("gesamt/a.md", aus)
         self.assertNotIn("b.md", aus)
         self.assertNotIn("intern.md", aus)
-        self.env["KLARIO_ORDNER"] = "falsch"
+        self.env["KILOOP_ORDNER"] = "falsch"
         self.assertIn("Ordnername", self.ruf("pruefen", ok=False))
 
     def test_adressen(self):
         for adresse in ("", "doku", "git.example.ch/doku", "http://git.example.ch/a/b", "a/b/c/d"):
-            self.env["KLARIO_REPO"] = adresse
+            self.env["KILOOP_REPO"] = adresse
             self.assertIn("Kein gültiges", self.ruf("pruefen", ok=False))
         for adresse, name in (("test/doku", "test/doku"), ("github.com/test/doku/", "test/doku"),
                               ("git.example.ch/test/doku", "git.example.ch/test/doku")):
-            self.env["KLARIO_REPO"] = adresse
+            self.env["KILOOP_REPO"] = adresse
             self.d.forgejo = "example" in adresse
             self.assertIn(f"Verbindung zu {name} steht", self.ruf("pruefen"))
 
@@ -278,7 +344,7 @@ class GitHub(unittest.TestCase):
         self.assertIn("Unerlaubter", self.ruf("wissen", ok=False))
 
     def test_falsches_token(self):
-        self.env["KLARIO_TOKEN"] = "falsch"
+        self.env["KILOOP_TOKEN"] = "falsch"
         self.assertIn("abgelaufen", self.ruf("pruefen", ok=False))
 
     def test_liste_ueber_mehrere_seiten(self):

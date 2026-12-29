@@ -1,5 +1,5 @@
 ---
-name: klario-anforderung-erfassen
+name: kiloop-anforderung-erfassen
 description: Führt Kunden per Text oder Sprache durch das Erfassen einer Anforderung, prüft sie gegen das bestehende Wissen und legt sie im kiloop-Dokumentationsrepo (früher Klario) ab. Beantwortet auch Fragen des Kunden zu seinem Produkt aus diesem Wissen. Immer verwenden, wenn ein Kunde in einem kiloop- oder Klario-Projekt einen Wunsch, eine Idee, einen Fehler oder eine Änderung an seinem Produkt beschreibt («ich hätte gerne …», «es wäre gut, wenn …», «das funktioniert nicht»), nach Funktionen, Prozessen, Regeln oder Menüpunkten fragt («wie geht …?», «wo finde ich …?», «wer darf …?»), eine Rückfrage des Entwicklers beantwortet, eine Anforderung ergänzt, einen Widerspruch zwischen Anforderungen entscheidet oder wissen will, wie es um seine Anforderungen steht, auch wenn das Wort «Anforderung» nicht fällt. Ebenso bei «offene Fragen», «was steht an?» oder einem blossen Gruss im kiloop- oder Klario-Projekt, dann holt er alles ab, was auf den Kunden wartet. Nicht für Entwickler, die Anforderungen abarbeiten.
 ---
 
@@ -19,21 +19,21 @@ Du hilfst einem Kunden, sein Anliegen so festzuhalten, dass ein Entwickler es oh
 
 ## Verbindung
 
-Alles läuft über `scripts/klario.py` in diesem Skill. Das Dokumentationsrepo und das Token stehen meist in den Anweisungen des Projekts. Sie heissen dort `kiloop-Dokumentationsrepo:`, `kiloop-Ordner:` und `kiloop-Token:`. Ältere Projekte schreiben `Klario-Dokumentationsrepo:`, `Klario-Ordner:` und `Klario-Token:`, das gilt genauso, auch gemischt und unabhängig von Gross- und Kleinschreibung. Bitte den Kunden nicht, das zu ändern. Schreib die Angaben einmal in eine Datei im temporären Ordner und gib sie bei jedem Aufruf vor dem Befehl mit:
+Alles läuft über `scripts/kiloop.py` in diesem Skill. Das Dokumentationsrepo und das Token stehen meist in den Anweisungen des Projekts. Sie heissen dort `kiloop-Dokumentationsrepo:`, `kiloop-Ordner:` und `kiloop-Token:`. Ältere Projekte schreiben `Klario-Dokumentationsrepo:`, `Klario-Ordner:` und `Klario-Token:`, das gilt genauso, auch gemischt und unabhängig von Gross- und Kleinschreibung. Bitte den Kunden nicht, das zu ändern. Schreib die Angaben einmal in eine Datei im temporären Ordner und gib sie bei jedem Aufruf vor dem Befehl mit:
 
 ```bash
-(umask 077; cat > /tmp/klario.json <<'ENDE'
+(umask 077; cat > /tmp/kiloop.json <<'ENDE'
 {"repo": "https://git.example.ch/konto/name", "ordner": "gesamtdoku", "token": "..."}
 ENDE
 )
-python3 scripts/klario.py --config /tmp/klario.json pruefen
+python3 scripts/kiloop.py --config /tmp/kiloop.json pruefen
 ```
 
 Das Repo kann auf GitHub oder auf einem eigenen Server mit Forgejo liegen. Übernimm die Adresse genau so, wie sie in den Anweisungen steht, mit Server. `ordner` beschränkt die Dokumentation auf einen Ordner im Repo. Steht in den Anweisungen keiner, lass die Angabe weg.
 
 Zeig das Token nie in einer Antwort und speichere es an keinem anderen Ort. Wer es hat, kann alle Anforderungen lesen und ändern.
 
-Stehen die Angaben in den Umgebungsvariablen `KLARIO_REPO` und `KLARIO_TOKEN` oder liegt dem Skill eine `klario.json` bei, entfällt `--config`. Die weiteren Beispiele zeigen nur den Befehl selbst. Der Pfad `scripts/` bezieht sich auf den Ordner dieses Skills.
+Stehen die Angaben in den Umgebungsvariablen `KILOOP_REPO` und `KILOOP_TOKEN` oder liegt dem Skill eine `kiloop.json` bei, entfällt `--config`. Die weiteren Beispiele zeigen nur den Befehl selbst. Der Pfad `scripts/` bezieht sich auf den Ordner dieses Skills.
 
 Prüfe die Verbindung zu Beginn still mit `pruefen`. Meldet der Befehl einen Fehler, erfasse das Anliegen trotzdem im Gespräch, damit die Arbeit des Kunden nicht verloren geht. Gib ihm am Schluss den fertigen Text und sag klar, dass die Anforderung **noch nicht übermittelt** ist und was sein Ansprechpartner beheben muss. Meldet `pruefen`, dass das Repo öffentlich ist, sag das dem Kunden, bevor du etwas speicherst.
 
@@ -42,7 +42,7 @@ Prüfe die Verbindung zu Beginn still mit `pruefen`. Meldet der Befehl einen Feh
 Die kiloop-App zeigt nur an. Will der Kunde etwas beantworten oder fragen, führt ihn ein Link in dieses Projekt. Den fertigen Text aus der App muss er selbst einfügen (siehe «Text aus der App»). Tut er das nicht, weiss er oft nur noch, dass «etwas offen» war. Hol darum selbst ab, was ansteht:
 
 ```bash
-python3 scripts/klario.py offen
+python3 scripts/kiloop.py offen
 ```
 
 Nutze das, wenn der Kunde nur grüsst, «offene Fragen», «was steht an?» oder Ähnliches sagt oder mit einer Nummer kommt. Kommt er mit einem anderen Anliegen, geht dieses vor, und du erwähnst Offenes einmal in einem Satz.
@@ -157,7 +157,7 @@ Enthält die Erzählung mehrere unabhängige Anliegen, mach daraus mehrere Anfor
 Jede Anforderung wird gegen das geprüft, was schon gilt, damit der Entwickler nie zwei Vorgaben bekommt, die sich ausschliessen.
 
 ```bash
-python3 scripts/klario.py wissen
+python3 scripts/kiloop.py wissen
 ```
 
 Der Befehl legt die Dokumentation und alle Anforderungen mit Verlauf in einen temporären Ordner und listet sie auf. Lade sie beim ersten Bedarf, und danach neu, wenn du selbst etwas gespeichert hast oder das Gespräch länger unterbrochen war. Such darin nach dem Thema, auch mit verwandten Begriffen (Rechnung, Beleg, Export), und lies die Treffer ganz. Ist das Wissen klein, lies alles. Titel allein genügen nicht, denn Widersprüche stecken oft in Rollen, Regeln und Ausnahmen.
@@ -241,7 +241,7 @@ Passwörter, Zugangsdaten und unnötige Personendaten gehören nicht hinein. Las
 - **Fall 3:** Zeig zuerst den Entwurf und warte auf sein Ja, denn hier hat er etwas Grundsätzliches entschieden. Ist noch nichts entschieden, frag, ob du es bis dahin speichern sollst.
 
 ```bash
-python3 scripts/klario.py erfassen --titel "Rechnungen als PDF herunterladen" --datei /tmp/anforderung.md
+python3 scripts/kiloop.py erfassen --titel "Rechnungen als PDF herunterladen" --datei /tmp/anforderung.md
 ```
 
 Ist Fall 3 noch nicht entschieden, füg `--entscheid-offen` an und sag dem Kunden, dass der Entwickler die Anforderung erst nach seinem Entscheid bekommt.
@@ -285,7 +285,7 @@ Fragt der Kunde nach etwas, das es laut Wissen nicht gibt, biete stattdessen ein
 4. Zeig dem Kunden die angepasste Anforderung und sende sie nach seinem Ja. Hat er frei geantwortet, nenn jede Annahme, die du getroffen hast, und sag deutlich, wenn ein Schutz wegfällt:
 
 ```bash
-python3 scripts/klario.py entscheiden 12 --datei /tmp/entscheid.md --anforderung /tmp/anforderung-12.md --titel "Eigene Rechnungen für alle sichtbar"
+python3 scripts/kiloop.py entscheiden 12 --datei /tmp/entscheid.md --anforderung /tmp/anforderung-12.md --titel "Eigene Rechnungen für alle sichtbar"
 ```
 
 Damit geht die Anforderung als «Neue Anforderung» an den Entwickler. `entscheid.md` hält in ein bis drei Sätzen fest, was entschieden wurde und was damit nicht mehr gilt. Das bleibt im Verlauf sichtbar. Betrifft er eine frühere, noch nicht gelöste Anforderung, häng dort ebenfalls einen Hinweis an. Lässt der Kunde das Neue fallen, zieh die Anforderung zurück.
@@ -300,7 +300,7 @@ Damit geht die Anforderung als «Neue Anforderung» an den Entwickler. `entschei
 4. Sende die Antwort, je nach Fall direkt oder nach seinem Ja:
 
 ```bash
-python3 scripts/klario.py antworten 12 --datei /tmp/antwort.md
+python3 scripts/kiloop.py antworten 12 --datei /tmp/antwort.md
 ```
 
 Der Stand wechselt dabei von selbst zurück zum Entwickler. Sende die Antwort darum erst, wenn alle Fragen beantwortet sind oder der Kunde sagt, dass er mehr nicht weiss.

@@ -4,8 +4,8 @@ Zwei Skills für Claude, die Kunde und Entwickler über ein gemeinsames Dokument
 
 | Skill | Plugin | Für wen | Aufgabe |
 | --- | --- | --- | --- |
-| [klario-anforderung-erfassen](plugins/klario-kunde/skills/klario-anforderung-erfassen/SKILL.md) | kiloop für Kunden (`klario-kunde`) | Kunde | Fragen zum Produkt stellen, Anforderungen per Text oder Sprache erfassen, gegen das Bestehende prüfen, Widersprüche entscheiden, offene Fragen abholen und beantworten, Stand abfragen |
-| [klario-anforderungen-abarbeiten](plugins/klario-entwickler/skills/klario-anforderungen-abarbeiten/SKILL.md) | kiloop für Entwickler (`klario-entwickler`) | Entwickler | Anforderungen prüfen, als Story aufnehmen, rückfragen, gelöst melden |
+| [kiloop-anforderung-erfassen](plugins/kiloop-kunde/skills/kiloop-anforderung-erfassen/SKILL.md) | kiloop für Kunden (`kiloop-kunde`) | Kunde | Fragen zum Produkt stellen, Anforderungen per Text oder Sprache erfassen, gegen das Bestehende prüfen, Widersprüche entscheiden, offene Fragen abholen und beantworten, Stand abfragen |
+| [kiloop-anforderungen-abarbeiten](plugins/kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten/SKILL.md) | kiloop für Entwickler (`kiloop-entwickler`) | Entwickler | Anforderungen prüfen, als Story aufnehmen, rückfragen, gelöst melden |
 
 Jede Anforderung ist ein Issue im Dokumentationsrepo, auf GitHub oder auf einem eigenen Server mit Forgejo, und trägt genau eines der Labels «Entscheid offen», «Neue Anforderung», «Rückfrage», «In Arbeit», «Gelöst» oder «Zurückgezogen».
 
@@ -52,9 +52,9 @@ Der Kunde braucht kein eigenes Konto. Seine Einträge erscheinen unter dem Konto
 
 ### 3. Claude des Kunden
 
-1. In Claude unter [Plugins](https://claude.ai/customize/plugins) **Add → Add marketplace** wählen, `stuwi/kiloop-skills` eingeben und danach nur **kiloop für Kunden** hinzufügen. Für neue Fassungen beim Marktplatz **Sync automatically** einschalten oder **Check for updates** wählen. Wurde der Skill früher als Datei hochgeladen, diese Fassung vorher entfernen, sonst ist er doppelt da.
+1. In Claude unter [Plugins](https://claude.ai/customize/plugins) **Add → Add marketplace** wählen, `stuwi/kiloop-skills` eingeben und danach nur **kiloop für Kunden** hinzufügen. Für neue Fassungen beim Marktplatz **Sync automatically** einschalten oder **Check for updates** wählen. Wurde der Skill früher als Datei hochgeladen, diese Fassung vorher entfernen, sonst ist er doppelt da. War schon ein Plugin unter dem früheren Namen installiert, zuerst den [Umstieg](#umstieg-von-klario) machen.
 
-   In Team- und Enterprise-Konten kann die Verwaltung eigene Marktplätze sperren. Dann den Ordner `plugins/klario-kunde/skills/klario-anforderung-erfassen` als ZIP packen und als Skill hochladen.
+   In Team- und Enterprise-Konten kann die Verwaltung eigene Marktplätze sperren. Dann den Ordner `plugins/kiloop-kunde/skills/kiloop-anforderung-erfassen` als ZIP packen und als Skill hochladen.
 2. In den Einstellungen von Claude den Netzwerkzugriff auf den Server freigeben: bei Forgejo dessen Adresse, zum Beispiel `git.example.ch`, bei GitHub `api.github.com`. Ohne diese Freigabe kann der Skill nichts übermitteln.
 3. Ein Claude-Projekt für den Kunden anlegen und die Verbindung in den Projektanweisungen hinterlegen:
 
@@ -71,7 +71,7 @@ Der Kunde braucht kein eigenes Konto. Seine Einträge erscheinen unter dem Konto
    Wer die Projektanweisungen lesen kann, sieht auch das Token. Damit lässt sich das Dokumentationsrepo dieses einen Kunden lesen und dort Anforderungen ändern. Bei Verdacht das Token löschen und ein neues eintragen.
 4. Den Link zu diesem Projekt in der kiloop-App beim Kunden hinterlegen.
 
-Wo Umgebungsvariablen möglich sind, gehen auch `KLARIO_REPO`, `KLARIO_ORDNER` und `KLARIO_TOKEN`. Soll der Skill ohne Projekt in jedem Chat laufen, kann dem Paket eine `klario.json` mit `{"repo": "...", "ordner": "...", "token": "..."}` beiliegen. Dieses Paket nur dem einen Kunden geben und nie in ein Repo legen.
+Wo Umgebungsvariablen möglich sind, gehen auch `KILOOP_REPO`, `KILOOP_ORDNER` und `KILOOP_TOKEN`. Soll der Skill ohne Projekt in jedem Chat laufen, kann dem Paket eine `kiloop.json` mit `{"repo": "...", "ordner": "...", "token": "..."}` beiliegen. Dieses Paket nur dem einen Kunden geben und nie in ein Repo legen.
 
 ### 4. Entwickler
 
@@ -79,10 +79,10 @@ In claude.ai gleich wie beim Kunden, aber mit **kiloop für Entwickler**. Das Pl
 
 ```sh
 claude plugin marketplace add stuwi/kiloop-skills
-claude plugin install klario-entwickler@klario
+claude plugin install kiloop-entwickler@kiloop
 ```
 
-Danach `KLARIO_REPO` und bei Bedarf `KLARIO_ORDNER` setzen, dazu `KLARIO_TOKEN`. Bei GitHub genügt auch ein angemeldetes `gh`.
+Danach `KILOOP_REPO` und bei Bedarf `KILOOP_ORDNER` setzen, dazu `KILOOP_TOKEN`. Bei GitHub genügt auch ein angemeldetes `gh`.
 
 **Dieses Repo enthält nie Tokens oder Kundendaten.**
 
@@ -107,7 +107,7 @@ Der Skill erkennt die Texte am Anfang und am Sinn, der genaue Wortlaut darf sich
 
 ## Format der Beiträge
 
-Der Text jeder Anforderung und jeder Kommentar aus den Skills beginnt mit einer unsichtbaren Kennzeichnung, zum Beispiel `<!-- klario:rueckfrage -->`. Die kiloop-App kann sie auswerten.
+Der Text jeder Anforderung und jeder Kommentar aus den Skills beginnt mit einer unsichtbaren Kennzeichnung, zum Beispiel `<!-- kiloop:rueckfrage -->`. Die kiloop-App kann sie auswerten.
 
 | Kennzeichnung | Absender | Stand danach |
 | --- | --- | --- |
@@ -125,11 +125,56 @@ Der Text jeder Anforderung und jeder Kommentar aus den Skills beginnt mit einer 
 
 ## Name
 
-Das Produkt heisst seit Dezember 2026 «kiloop», immer kleingeschrieben, vorher «Klario». Technische Namen bleiben, weil installierte Plugins und bestehende Issues daran hängen: der Marktplatz `klario`, die Plugins und Skills `klario-…`, `klario.py`, `klario.json`, die Variablen `KLARIO_…` und die Kennzeichnungen `<!-- klario:… -->`. Der Verweis `Klario-Anforderung: konto/repo#12` in bestehenden Stories gilt weiter, neue Stories erhalten `kiloop-Anforderung: konto/repo#12`.
+Das Produkt heisst seit Dezember 2026 «kiloop», immer kleingeschrieben, vorher «Klario». Seit Issue #5 gilt das auch für alle technischen Namen: Marktplatz, Plugins, Skills, `kiloop.py`, `kiloop.json` und die Variablen `KILOOP_…`.
+
+Was schon geschrieben ist, bleibt lesbar. Weiterhin verstanden werden:
+
+- die Kennzeichnung `<!-- klario:… -->` in bestehenden Anforderungen, auch gemischt mit neuen im selben Issue
+- der Verweis `Klario-Anforderung: konto/repo#12` in bestehenden Stories
+- Projektanweisungen mit `Klario-Dokumentationsrepo:`, `Klario-Ordner:` und `Klario-Token:`
+- Texte, die mit «Klario» beginnen
+
+Geschrieben wird nur noch der neue Name. Die Labels sind gleich geblieben.
+
+## Umstieg von Klario
+
+Wer die Plugins vor der Umbenennung installiert hat, richtet sie einmal neu ein. **Zuerst entfernen, dann neu hinzufügen.** Umgekehrt klappt es in Claude Code nicht, weil es das Repo unter dem alten Marktplatz `klario` schon kennt. Die Projektanweisungen beim Kunden bleiben, wie sie sind.
+
+### In claude.ai
+
+1. Unter [Plugins](https://claude.ai/customize/plugins) **Add → Manage marketplaces** wählen und im Menü neben dem alten Marktplatz `klario` **Remove**. Das entfernt auch die Plugins, die daraus installiert sind.
+2. Wurde der Skill einmal als Datei hochgeladen, auch `klario-anforderung-erfassen` oder `klario-anforderungen-abarbeiten` bei den Skills entfernen.
+3. **Add → Add marketplace** wählen, `stuwi/kiloop-skills` eingeben und **kiloop für Kunden** oder **kiloop für Entwickler** hinzufügen.
+4. Einen neuen Chat beginnen.
+
+Diese Schritte folgen der Anleitung von Claude und sind in claude.ai noch nicht ausprobiert.
+
+### In Claude Code
+
+```sh
+claude plugin marketplace remove klario
+claude plugin marketplace add stuwi/kiloop-skills
+claude plugin install kiloop-entwickler@kiloop
+```
+
+Der erste Befehl entfernt auch die alten Plugins. Danach die Variablen umbenennen: `KLARIO_REPO`, `KLARIO_ORDNER`, `KLARIO_TOKEN` und `KLARIO_API` heissen jetzt `KILOOP_…`, eine beigelegte `klario.json` heisst `kiloop.json`. Die alten Namen werden nicht mehr gelesen. Zuletzt Claude Code neu starten.
+
+Kam das Plugin über claude.ai in Claude Code, genügt der Umstieg dort.
+
+### Nicht beide Fassungen gleichzeitig
+
+Bleibt die alte Fassung neben der neuen, etwa als hochgeladene Datei oder je eine in claude.ai und in Claude Code, ist der Skill doppelt da. Claude nimmt dann einmal die eine und einmal die andere, und die alte erkennt neue Beiträge nicht.
+
+### Ohne Umstieg
+
+Geprüft mit Claude Code 2.1.358:
+
+- Bis zur nächsten Aktualisierung des Marktplatzes läuft die alte Fassung weiter, versteht aber die neuen Kennzeichnungen nicht.
+- Danach laden die alten Plugins nicht mehr: `Plugin klario-kunde not found in marketplace klario`. Es geht nichts verloren, die Schritte oben beheben es.
 
 ## Entwickeln
 
-`klario.py` liegt in beiden Skills, weil jeder Skill für sich allein funktionieren muss. Nach einer Änderung die Datei in den anderen Skill kopieren. Der Test schlägt an, wenn die beiden abweichen:
+`kiloop.py` liegt in beiden Skills, weil jeder Skill für sich allein funktionieren muss. Nach einer Änderung die Datei in den anderen Skill kopieren. Der Test schlägt an, wenn die beiden abweichen:
 
 ```bash
 python3 -m unittest discover tests

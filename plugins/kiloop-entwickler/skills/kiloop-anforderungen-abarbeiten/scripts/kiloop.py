@@ -5,8 +5,8 @@ Diese Datei liegt identisch in beiden kiloop-Skills. Sie braucht nur Python 3.
 
 Verbindung, in dieser Reihenfolge:
   1. --config DATEI, eine JSON-Datei mit {"repo": "...", "token": "...", "ordner": "..."}
-  2. Umgebungsvariablen KLARIO_REPO, KLARIO_TOKEN und KLARIO_ORDNER
-  3. klario.json im Ordner des Skills, gleicher Aufbau wie bei --config
+  2. Umgebungsvariablen KILOOP_REPO, KILOOP_TOKEN und KILOOP_ORDNER
+  3. kiloop.json im Ordner des Skills, gleicher Aufbau wie bei --config
 repo ist die Adresse, zum Beispiel https://git.example.ch/konto/name. Ohne Server ist
 GitHub gemeint, jeder andere Server gilt als Forgejo (auch Gitea). ordner ist freiwillig
 und beschränkt die Dokumentation auf einen Ordner im Repo.
@@ -52,7 +52,8 @@ TYPEN = {
     "uebernommen": ("entwickler", "In Arbeit"),
     "geloest": ("entwickler", "Gelöst"),
 }
-MARKE = re.compile(r"<!-- klario:([a-z-]+) -->")
+# Geschrieben wird «kiloop». Beiträge von vor der Umbenennung tragen «klario» und gelten gleich.
+MARKE = re.compile(r"<!-- (?:kiloop|klario):([a-z-]+) -->")
 
 
 # Dateien, die als Wissen gelten.
@@ -68,8 +69,8 @@ class Fehler(Exception):
 class Git:
     def __init__(self, config=None):
         daten = {}
-        beigelegt = Path(__file__).resolve().parent.parent / "klario.json"
-        if not config and not os.environ.get("KLARIO_REPO") and beigelegt.exists():
+        beigelegt = Path(__file__).resolve().parent.parent / "kiloop.json"
+        if not config and not os.environ.get("KILOOP_REPO") and beigelegt.exists():
             config = beigelegt
         if config:
             try:
@@ -77,9 +78,9 @@ class Git:
                     daten = json.load(f)
             except (OSError, ValueError) as e:
                 raise Fehler(f"Konfiguration {config} ist nicht lesbar: {e}")
-        adresse = (daten.get("repo") or os.environ.get("KLARIO_REPO", "")).strip()
-        self.token = daten.get("token") or os.environ.get("KLARIO_TOKEN", "")
-        self.ordner = (daten.get("ordner") or os.environ.get("KLARIO_ORDNER", "")).strip().strip("/")
+        adresse = (daten.get("repo") or os.environ.get("KILOOP_REPO", "")).strip()
+        self.token = daten.get("token") or os.environ.get("KILOOP_TOKEN", "")
+        self.ordner = (daten.get("ordner") or os.environ.get("KILOOP_ORDNER", "")).strip().strip("/")
 
         teile = adresse.removeprefix("https://").rstrip("/").removesuffix(".git").split("/")
         if len(teile) == 2 and "." not in teile[0]:
@@ -90,7 +91,7 @@ class Git:
         self.host, self.repo = teile[0], f"{teile[1]}/{teile[2]}"
         self.github = self.host == "github.com"
         self.name = self.repo if self.github else f"{self.host}/{self.repo}"
-        self.api = os.environ.get("KLARIO_API") or (
+        self.api = os.environ.get("KILOOP_API") or (
             "https://api.github.com" if self.github else f"https://{self.host}/api/v1")
         if self.github and not self.token and not shutil.which("gh"):
             raise Fehler("Kein Zugangstoken für das Dokumentationsrepo hinterlegt.")
@@ -100,7 +101,7 @@ class Git:
         if self.github and not self.token:
             return self._ruf_gh(methode, pfad, daten)
         kopf = {"Accept": "application/json", "Content-Type": "application/json",
-                "User-Agent": "klario-skill"}
+                "User-Agent": "kiloop-skill"}
         if self.token:
             kopf["Authorization"] = f"token {self.token}"
         anfrage = urllib.request.Request(
@@ -210,8 +211,13 @@ def lies(datei):
         raise Fehler(f"Datei nicht lesbar: {e}")
     if not text:
         raise Fehler("Der Text ist leer.")
-    # Fremde Marken im Text dürfen den Verlauf nicht verfälschen.
-    return MARKE.sub("", text)
+    # Fremde Marken im Text dürfen den Verlauf nicht verfälschen. Wiederholt, weil aus
+    # verschachtelten Marken beim Entfernen eine neue entstehen kann.
+    while MARKE.search(text):
+        text = MARKE.sub("", text)
+    if not text.strip():
+        raise Fehler("Der Text ist leer.")
+    return text
 
 
 def hole(gh, nr):
@@ -250,7 +256,7 @@ def melde(gh, issue, art, text, neu=None):
     """Kommentar schreiben und danach, falls nötig, den Stand wechseln."""
     nr = issue["number"]
     gh.ruf("POST", f"/issues/{nr}/comments",
-           {"body": f"<!-- klario:{art} -->\n**{TYPEN[art][1]}**\n\n{text}"})
+           {"body": f"<!-- kiloop:{art} -->\n**{TYPEN[art][1]}**\n\n{text}"})
     if neu and (stand(issue) != neu):
         try:
             setze_stand(gh, issue, neu)
@@ -293,7 +299,7 @@ def cmd_wissen(gh, a):
             continue
         kommentare.setdefault(int(k["issue_url"].rsplit("/", 1)[1]), []).append(k)
 
-    ziel = Path(tempfile.mkdtemp(prefix="klario-wissen-")).resolve()
+    ziel = Path(tempfile.mkdtemp(prefix="kiloop-wissen-")).resolve()
     print(f"Ordner: {ziel}\n\nDokumentation:")
     pfade = [(ziel / "dokumentation" / x["path"]).resolve() for x in dateien]
     for x, datei in zip(dateien, pfade):
@@ -406,7 +412,7 @@ def cmd_erfassen(gh, a):
     text = lies(a.datei)
     braucht_abgleich(text)
     neu = ENTSCHEID if a.entscheid_offen else NEU
-    i = gh.neues_issue(a.titel.strip(), f"<!-- klario:anforderung -->\n{text}", neu)
+    i = gh.neues_issue(a.titel.strip(), f"<!-- kiloop:anforderung -->\n{text}", neu)
     if stand(i) != neu:
         raise Fehler(f"#{i['number']} ist gespeichert, aber ohne Label. Nicht nochmals erfassen. "
                      "Dem Token fehlen vermutlich Schreibrechte.")
@@ -419,7 +425,7 @@ def cmd_entscheiden(gh, a):
     anforderung = lies(a.anforderung)
     braucht_abgleich(anforderung)
     # Zuerst der Text: Bricht es danach ab, bleibt der Entscheid offen und wiederholbar.
-    daten = {"body": f"<!-- klario:anforderung -->\n{anforderung}"}
+    daten = {"body": f"<!-- kiloop:anforderung -->\n{anforderung}"}
     if a.titel:
         daten["title"] = i["title"] = a.titel.strip()
     gh.ruf("PATCH", f"/issues/{a.nr}", daten)
