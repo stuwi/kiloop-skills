@@ -24,6 +24,7 @@ Gilt seit dem 29.12.2026 für alle kiloop-Repos (`kiloop-webapp`, `kiloop-skills
 - Vor dem Merge nach `dev` den neuesten Stand von `dev` holen und nochmals testen. Datenbank-Migrationen bekommen ihre Nummer erst dann.
 - Ist die Story auf `dev`, immer aufräumen: Story-Branch löschen, Thread schliessen.
 - Vor jedem Merge nach `main` das Okay von stuwi holen. Nie direkt auf `main` pushen.
+- Bei jedem Merge nach `main` die Historie der Applikation in `kiloop-doc` ergänzen (`webapp/historie.md`, `skills/historie.md` oder `android/historie.md`). Erst dann ist der Merge fertig. Form und Regeln stehen in der [AGENTS.md dort](https://github.com/stuwi/kiloop-doc/blob/main/AGENTS.md), Abschnitt «Historie der Merges nach `main`».
 
 ### Status und Art der Issues
 
