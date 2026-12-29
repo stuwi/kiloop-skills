@@ -4,7 +4,7 @@ Regeln für alle, die an diesem Repo arbeiten, Menschen und KI-Werkzeuge. Aufbau
 
 ## Arbeitsweise
 
-Gilt seit dem 29.12.2026 für alle Klario-Repos (`klario-webapp`, `klario-skills`, `klario-android`), auf Entscheid von stuwi.
+Gilt seit dem 29.12.2026 für alle kiloop-Repos (`klario-webapp`, `klario-skills`, `klario-android`), auf Entscheid von stuwi.
 
 ### Stories und Threads
 

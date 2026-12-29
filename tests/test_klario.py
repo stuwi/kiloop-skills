@@ -17,6 +17,35 @@ SKRIPTE = [PLUGINS / n / "scripts/klario.py" for n in
            ("klario-kunde/skills/klario-anforderung-erfassen", "klario-entwickler/skills/klario-anforderungen-abarbeiten")]
 
 
+class Name(unittest.TestCase):
+    """Neu «kiloop», die alte Schreibweise bleibt gültig."""
+    kunde, entwickler = [(s.parent.parent / "SKILL.md").read_text(encoding="utf-8") for s in SKRIPTE]
+
+    def test_beide_schreibweisen_in_den_anleitungen(self):
+        for name in ("kiloop", "Klario"):
+            for text in (self.kunde, self.entwickler):
+                self.assertIn(name, text.split("---")[1])  # Beschreibung löst den Skill aus
+                for feld in ("Dokumentationsrepo", "Ordner", "Token"):
+                    self.assertIn(f"`{name}-{feld}:`", text)
+                self.assertIn("unabhängig von Gross- und Kleinschreibung", text)
+            self.assertIn(f"`{name}-Anforderung: konto/dokumentationsrepo#12`", self.entwickler)
+            self.assertIn(f"«{name}»", self.kunde.split("### Text aus der App")[1].split("**Mit Nummer**")[0])
+
+    def test_neue_stories_mit_neuem_verweis(self):
+        self.assertIn("```markdown\nkiloop-Anforderung: ", self.entwickler)
+
+    def test_beschreibung_nicht_zu_lang(self):
+        for text in (self.kunde, self.entwickler):
+            zeile = next(z for z in text.splitlines() if z.startswith("description: "))
+            self.assertLessEqual(len(zeile.removeprefix("description: ")), 1024)
+
+    def test_alter_name_nur_wo_bewusst(self):
+        wurzel = PLUGINS.parent
+        for datei in [*PLUGINS.rglob("*.json"), *PLUGINS.rglob("*.py"),
+                      wurzel / ".claude-plugin/marketplace.json", wurzel / "AGENTS.md"]:
+            self.assertNotIn("Klario", datei.read_text(encoding="utf-8"), datei)
+
+
 class GitHub(unittest.TestCase):
     forgejo = False
     repo = "https://github.com/test/doku.git"

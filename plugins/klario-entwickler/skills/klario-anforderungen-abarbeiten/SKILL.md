@@ -1,6 +1,6 @@
 ---
 name: klario-anforderungen-abarbeiten
-description: Hilft Entwicklern, Kundenanforderungen aus dem Klario-Dokumentationsrepo abzuarbeiten, also neue Anforderungen lesen und prüfen, als Story ins Entwicklungsrepo aufnehmen, Rückfragen an den Kunden stellen und gelöste Stories zurückmelden. Immer verwenden, wenn ein Entwickler nach neuen Anforderungen, Kundenwünschen oder Antworten des Kunden fragt («was ist neu vom Kunden?», «nimm Nummer 12 auf», «frag beim Kunden nach», «Story ist fertig, melde es zurück») oder eine Story mit dem Verweis «Klario-Anforderung» umsetzt oder abschliesst. Nicht für Kunden, die eine Anforderung erfassen.
+description: Hilft Entwicklern, Kundenanforderungen aus dem kiloop-Dokumentationsrepo (früher Klario) abzuarbeiten, also neue Anforderungen lesen und prüfen, als Story ins Entwicklungsrepo aufnehmen, Rückfragen an den Kunden stellen und gelöste Stories zurückmelden. Immer verwenden, wenn ein Entwickler nach neuen Anforderungen, Kundenwünschen oder Antworten des Kunden fragt («was ist neu vom Kunden?», «nimm Nummer 12 auf», «frag beim Kunden nach», «Story ist fertig, melde es zurück») oder eine Story mit dem Verweis «kiloop-Anforderung» oder «Klario-Anforderung» umsetzt oder abschliesst. Nicht für Kunden, die eine Anforderung erfassen.
 ---
 
 # Anforderungen abarbeiten
@@ -14,9 +14,9 @@ Der Kunde verlässt sich darauf, dass der angezeigte Stand stimmt. Ändere ihn d
 
 ## Verbindung
 
-Das Dokumentationsrepo erreichst du über `scripts/klario.py` in diesem Skill. Es liest `KLARIO_REPO`, `KLARIO_TOKEN` und `KLARIO_ORDNER` oder eine Datei, die du vor dem Befehl angibst: `--config DATEI` mit `{"repo": "https://git.example.ch/konto/name", "ordner": "gesamtdoku", "token": "..."}`. Das Repo kann auf GitHub oder auf einem eigenen Server mit Forgejo liegen. `ordner` ist freiwillig und beschränkt die Dokumentation auf einen Ordner. Ohne Token verwendet das Skript bei GitHub ein angemeldetes `gh`, bei Forgejo den Zugang, den die Umgebung mitgibt. Du arbeitest im Entwicklungsrepo, ruf das Skript darum mit dem vollen Pfad zu diesem Skill auf. Lege die Datei ausserhalb des Repos ab und gib das Token nie aus.
+Das Dokumentationsrepo erreichst du über `scripts/klario.py` in diesem Skill. Es liest `KLARIO_REPO`, `KLARIO_TOKEN` und `KLARIO_ORDNER` oder eine Datei, die du vor dem Befehl angibst: `--config DATEI` mit `{"repo": "https://git.example.ch/konto/name", "ordner": "gesamtdoku", "token": "..."}`. Das Repo kann auf GitHub oder auf einem eigenen Server mit Forgejo liegen. `ordner` ist freiwillig und beschränkt die Dokumentation auf einen Ordner. Ohne Token verwendet das Skript bei GitHub ein angemeldetes `gh`, bei Forgejo den Zugang, den die Umgebung mitgibt. Du arbeitest im Entwicklungsrepo, ruf das Skript darum mit dem vollen Pfad zu diesem Skill auf. Stehen die Angaben in den Projektanweisungen, heissen sie `kiloop-Dokumentationsrepo:`, `kiloop-Ordner:` und `kiloop-Token:`, in älteren Projekten `Klario-Dokumentationsrepo:`, `Klario-Ordner:` und `Klario-Token:`. Beides gilt, unabhängig von Gross- und Kleinschreibung. Lege die Datei ausserhalb des Repos ab und gib das Token nie aus.
 
-Das Entwicklungsrepo ist das Repo, in dem du gerade arbeitest, ausser das Projekt nennt ein anderes. Stories sind dort Issues, ausser das Projekt legt ein anderes Werkzeug fest. Lies zuerst die Regeln des Projekts (`AGENTS.md`, `CLAUDE.md`): Labels, Vorlagen, Zuständigkeiten und Freigaben für Stories gelten auch hier. Für Stories nutzt du die Werkzeuge der Sitzung, bei Forgejo dessen API unter `/api/v1`, denn das Klario-Token gilt nur für das Dokumentationsrepo.
+Das Entwicklungsrepo ist das Repo, in dem du gerade arbeitest, ausser das Projekt nennt ein anderes. Stories sind dort Issues, ausser das Projekt legt ein anderes Werkzeug fest. Lies zuerst die Regeln des Projekts (`AGENTS.md`, `CLAUDE.md`): Labels, Vorlagen, Zuständigkeiten und Freigaben für Stories gelten auch hier. Für Stories nutzt du die Werkzeuge der Sitzung, bei Forgejo dessen API unter `/api/v1`, denn das kiloop-Token gilt nur für das Dokumentationsrepo.
 
 Beginne mit `python3 scripts/klario.py pruefen`. Ist unklar, welches Repo welches ist, frag nach, bevor du schreibst.
 
@@ -54,12 +54,12 @@ Soll eine Anforderung nicht umgesetzt werden, schlag eine Rückfrage vor, die de
 
 ## 3a. Als Story aufnehmen
 
-Such im Entwicklungsrepo zuerst nach dem Verweis auf die Anforderung, in offenen und geschlossenen Stories, damit nichts doppelt entsteht. Passt eine bestehende Story, ergänze dort den Verweis. Wurde die Anforderung nach «Gelöst» wieder geöffnet, öffne die alte Story wieder oder erstelle eine Folgestory.
+Such im Entwicklungsrepo zuerst nach dem Verweis auf die Anforderung, in offenen und geschlossenen Stories, damit nichts doppelt entsteht. Er lautet `kiloop-Anforderung: konto/dokumentationsrepo#12`, in älteren Stories `Klario-Anforderung: konto/dokumentationsrepo#12`. Beide gelten gleich, unabhängig von Gross- und Kleinschreibung. Such darum nach dem Teil ab `konto/`, so findest du beide, und achte auf die ganze Nummer (#12, nicht #120). Alte Verweise lässt du stehen, neue Stories bekommen den neuen. Passt eine bestehende Story, ergänze dort den Verweis. Wurde die Anforderung nach «Gelöst» wieder geöffnet, öffne die alte Story wieder oder erstelle eine Folgestory.
 
 Halte dich an die Vorlage und die Gewohnheiten des Entwicklungsrepos. Gibt es keine, nimm diese:
 
 ```markdown
-Klario-Anforderung: konto/dokumentationsrepo#12
+kiloop-Anforderung: konto/dokumentationsrepo#12
 
 # Titel
 
@@ -114,7 +114,7 @@ Setz eine Story nur um, wenn der Entwickler das möchte, und nach den Regeln des
 
 «Gelöst» heisst für den Kunden: Er kann es jetzt benutzen. Prüf darum zuerst:
 
-- Sind **alle** Stories mit dem Verweis auf diese Anforderung abgeschlossen und die Änderungen in dem Zweig, aus dem ausgeliefert wird? Ein Entwicklungszweig wie `dev` genügt nicht.
+- Sind **alle** Stories mit dem Verweis auf diese Anforderung, neu oder alt geschrieben, abgeschlossen und die Änderungen in dem Zweig, aus dem ausgeliefert wird? Ein Entwicklungszweig wie `dev` genügt nicht.
 - Ist «Fertig, wenn» erfüllt?
 - Ist die Lösung beim Kunden angekommen? Kannst du das nicht selbst sehen, frag den Entwickler.
 
@@ -134,6 +134,6 @@ Der Befehl setzt «Gelöst» und schliesst die Anforderung. Hat sich für den Ku
 - Texte an den Kunden (Rückfrage, Mitteilung, Aufnahme, Gelöst) sind in seiner Sprache verfasst, auf Deutsch in Schweizer Rechtschreibung, also «ss» statt «ß».
 - Sprich den Kunden darin auf Deutsch immer mit «du» an, auch wenn er siezt oder der Verlauf siezt. In anderen Sprachen nimmst du die vertrauliche Form, wo es eine gibt. Nur eine andere Anrede in den Projektanweisungen geht vor. «du», «dir» und «dein» schreibst du im Satz klein.
 - In dieser Anleitung bist mit «du» du selbst gemeint, in den Beispieltexten an den Kunden der Kunde.
-- Nutz für Kommentare und Standwechsel immer das Skript. Es kennzeichnet, wer schreibt, und sorgt dafür, dass genau ein Label gesetzt ist. Darauf stützen sich auch der Kunden-Skill und die Klario-App.
+- Nutz für Kommentare und Standwechsel immer das Skript. Es kennzeichnet, wer schreibt, und sorgt dafür, dass genau ein Label gesetzt ist. Darauf stützen sich auch der Kunden-Skill und die kiloop-App.
 - `status 12 "In Arbeit"` korrigiert nur das Label. Nimm es, wenn das Skript nach einem gespeicherten Kommentar dazu auffordert oder der Entwickler einen falschen Stand berichtigen will.
 - `erfassen`, `entscheiden`, `antworten` und `zurueckziehen` gehören dem Kunden.

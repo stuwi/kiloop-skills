@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Zugriff auf die Anforderungen im Klario-Dokumentationsrepo (Issues auf GitHub oder Forgejo).
+"""Zugriff auf die Anforderungen im kiloop-Dokumentationsrepo (Issues auf GitHub oder Forgejo).
 
-Diese Datei liegt identisch in beiden Klario-Skills. Sie braucht nur Python 3.
+Diese Datei liegt identisch in beiden kiloop-Skills. Sie braucht nur Python 3.
 
 Verbindung, in dieser Reihenfolge:
   1. --config DATEI, eine JSON-Datei mit {"repo": "...", "token": "...", "ordner": "..."}
@@ -157,7 +157,7 @@ class Git:
             "title": titel, "body": text, "labels": [label if self.github else ids[label]]})
 
     def setze_labels(self, issue, label, offen):
-        """Genau ein Klario-Label setzen, andere Labels behalten. Liefert das Issue danach."""
+        """Genau ein kiloop-Label setzen, andere Labels behalten. Liefert das Issue danach."""
         ids = sichere_labels(self)
         nr, andere = issue["number"], [x for x in issue["labels"] if x["name"] not in LABELS]
         daten = {} if offen == (issue["state"] == "open") else {"state": "open" if offen else "closed"}
@@ -219,7 +219,7 @@ def hole(gh, nr):
     if issue.get("pull_request"):
         raise Fehler(f"#{nr} ist ein Pull Request, keine Anforderung.")
     if not set(namen(issue)) & set(LABELS):
-        raise Fehler(f"#{nr} trägt kein Klario-Label und ist darum keine Anforderung.")
+        raise Fehler(f"#{nr} trägt kein kiloop-Label und ist darum keine Anforderung.")
     return issue
 
 
@@ -476,7 +476,7 @@ def cmd_status(gh, a):
 
 
 def main():
-    p = argparse.ArgumentParser(description="Klario-Anforderungen lesen und bearbeiten")
+    p = argparse.ArgumentParser(description="kiloop-Anforderungen lesen und bearbeiten")
     p.add_argument("--config", help="JSON-Datei mit repo und token")
     u = p.add_subparsers(dest="befehl", required=True)
 
