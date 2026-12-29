@@ -4,7 +4,7 @@ Regeln für alle, die an diesem Repo arbeiten, Menschen und KI-Werkzeuge. Aufbau
 
 ## Arbeitsweise
 
-Gilt seit dem 29.12.2026 für alle Klario-Repos (`klario-webapp`, `klario-skills`, `klario-android`), auf Entscheid von stuwi. Einen Branch `dev` gibt es nicht mehr.
+Gilt seit dem 29.12.2026 für alle Klario-Repos (`klario-webapp`, `klario-skills`, `klario-android`), auf Entscheid von stuwi.
 
 ### Stories und Threads
 
@@ -19,13 +19,14 @@ Gilt seit dem 29.12.2026 für alle Klario-Repos (`klario-webapp`, `klario-skills
 
 ### Branches
 
-- `main` ist der einzige feste Branch. Story-Branches gehen von `main` aus und kommen nach `main` zurück.
-- Vor dem Merge den neuesten Stand von `main` holen und nochmals testen. Datenbank-Migrationen bekommen ihre Nummer erst dann.
+- Feste Branches sind `main` und `dev`. Beide werden nie gelöscht.
+- Story-Branches gehen von `dev` aus und kommen nach `dev` zurück.
+- Vor dem Merge nach `dev` den neuesten Stand von `dev` holen und nochmals testen. Datenbank-Migrationen bekommen ihre Nummer erst dann.
+- Ist die Story auf `dev`, immer aufräumen: Story-Branch löschen, Thread schliessen.
 - Vor jedem Merge nach `main` das Okay von stuwi holen. Nie direkt auf `main` pushen.
-- Nach dem Merge immer aufräumen: Story-Branch löschen, Issue und Thread schliessen.
 
 ## In diesem Repo
 
-- Vor dem Merge: `python3 -m unittest discover tests`.
+- Vor dem Merge nach `dev`: `python3 -m unittest discover tests`.
 - Claude installiert die Plugins vom Standardbranch `main`. Was dort liegt, geht an Kunden und Entwickler.
 - Dieses Repo ist öffentlich. Es enthält nie Tokens, Kundendaten oder Internes.
