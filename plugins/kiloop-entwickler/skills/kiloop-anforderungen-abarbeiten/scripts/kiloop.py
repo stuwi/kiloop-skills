@@ -15,6 +15,8 @@ repo ist die Adresse, zum Beispiel https://git.example.ch/konto/name. Ohne Serve
 GitHub gemeint, jeder andere Server gilt als Forgejo (auch Gitea). ordner ist freiwillig
 und beschränkt die Dokumentation auf einen Ordner im Repo.
 Fehlt bei GitHub das Token, wird ein angemeldetes GitHub-Programm `gh` verwendet.
+arbeitskopie (KILOOP_ARBEITSKOPIE) ist freiwillig: der Ordner eines Klons des Repos. Dateien
+laufen dann über git statt über die API, die Dateien im Klon selbst bleiben unberührt.
 """
 import argparse
 import base64
@@ -113,6 +115,8 @@ class Git:
         if self.github and not self.token and not shutil.which("gh"):
             raise Fehler("Kein Zugangstoken für das Dokumentationsrepo hinterlegt.")
 
+        self.klon = daten.get("arbeitskopie") or os.environ.get("KILOOP_ARBEITSKOPIE", "")
+
     def ruf(self, methode, pfad, daten=None):
         pfad = f"repos/{self.repo}{pfad}"
         if self.github and not self.token:
@@ -171,6 +175,15 @@ class Git:
         c = self.ruf("GET", f"/branches/{urllib.parse.quote(name, safe='')}")["commit"]
         return name, c.get("sha") or c["id"], c.get("commit", {}).get("tree", {}).get("sha")
 
+    def hat(self, pfad):
+        try:
+            self.ruf("GET", f"/contents/{pfad}")
+        except Fehler as e:
+            if e.code == 404:
+                return False
+            raise
+        return True
+
     def dateien(self, commit):
         """Alle Dateien eines Standes: Pfad -> Nummer des Inhalts."""
         eintraege, seite = [], 1
@@ -211,6 +224,58 @@ class Git:
             # Die Server melden es verschieden (409, 422, Gitea auch 403). Sicher ist nur der Vergleich.
             if self.zweig()[1] != commit:
                 raise Konflikt(f"Nicht gespeichert, das Repo hat sich gleichzeitig geändert. {e}", e.code)
+            raise
+
+
+class Klon(Git):
+    """Dateien über einen Klon lesen und schreiben, für Umgebungen, in denen nur git schreiben darf."""
+
+    def git(self, *args, eingabe=None, **umgebung):
+        r = subprocess.run(["git", "-C", self.klon, *args], capture_output=True, input=eingabe,
+                           env={**os.environ, **umgebung})
+        if r.returncode:
+            raise Fehler(f"git {args[0]} meldet: {r.stderr.decode(errors='replace').strip()[:300]}")
+        return r.stdout
+
+    def zweig(self):
+        adresse = self.git("remote", "get-url", "origin").decode().strip().removesuffix(".git").rstrip("/")
+        if not re.search(rf"[/:]{re.escape(self.repo)}$", adresse):
+            raise Fehler(f"{self.klon} ist kein Klon von {self.repo}.")
+        kopf = re.search(r"^ref: refs/heads/(\S+)\tHEAD$", self.git("ls-remote", "--symref", "origin", "HEAD").decode(), re.M)
+        if not kopf:
+            raise Fehler("Das Repo ist noch leer.", 404)
+        self.git("fetch", "-q", "origin", f"refs/heads/{kopf[1]}")
+        return kopf[1], self.git("rev-parse", "FETCH_HEAD").decode().strip(), None
+
+    def hat(self, pfad):
+        return pfad in self.dateien(self.zweig()[1])
+
+    def dateien(self, commit):
+        zeilen = self.git("ls-tree", "-r", "-z", commit).decode().split("\0")
+        teile = [(kopf.split(), pfad) for kopf, _, pfad in (z.partition("\t") for z in zeilen if z)]
+        return {pfad: k[2] for k, pfad in teile if k[1] == "blob"}
+
+    def inhalt(self, sha):
+        return self.git("cat-file", "blob", sha)
+
+    def schreibe(self, meldung, dateien, basis):
+        (zweig, commit, _), alt = basis
+        with tempfile.TemporaryDirectory() as t:
+            index = {"GIT_INDEX_FILE": f"{t}/index"}
+            self.git("read-tree", commit, **index)
+            for p, inhalt in dateien.items():
+                if inhalt is not None:
+                    sha = self.git("hash-object", "-w", "--stdin", eingabe=inhalt.encode()).decode().strip()
+                    self.git("update-index", "--add", "--cacheinfo", f"100644,{sha},{p}", **index)
+                elif p in alt:
+                    self.git("update-index", "--force-remove", "--", p, **index)
+            baum = self.git("write-tree", **index).decode().strip()
+        neu = self.git("commit-tree", baum, "-p", commit, "-F", "-", eingabe=meldung.encode()).decode().strip()
+        try:
+            self.git("push", "-q", "origin", f"{neu}:refs/heads/{zweig}")
+        except Fehler as e:
+            if self.zweig()[1] != commit:
+                raise Konflikt(f"Nicht gespeichert, das Repo hat sich gleichzeitig geändert. {e}")
             raise
 
 
@@ -546,12 +611,10 @@ class OpenSpec:
 def oeffne(git):
     """OpenSpec, sobald openspec/kiloop.json im Repo liegt, sonst Issues."""
     try:
-        git.ruf("GET", f"/contents/{KONFIG}")
+        neu = git.hat(KONFIG)
     except Fehler as e:
-        if e.code == 404:
-            return Issues(git)
         raise Fehler(f"{UNLESBAR} {e}", e.code)
-    return OpenSpec(git)
+    return OpenSpec(git) if neu else Issues(git)
 
 
 def nur_wissen(dateien, ordner):
@@ -1269,6 +1332,8 @@ def main():
     a = p.parse_args()
     try:
         git = Git(a.config)
+        if git.klon:
+            git = Klon(a.config)
         for versuch in range(5):
             try:
                 a.funktion(oeffne(git), a)

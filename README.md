@@ -161,6 +161,8 @@ claude plugin install kiloop-entwickler@kiloop
 
 Danach `KILOOP_REPO` und bei Bedarf `KILOOP_ORDNER` setzen, dazu `KILOOP_TOKEN`. Bei GitHub genügt auch ein angemeldetes `gh`.
 
+Ohne Token nutzt das Skript bei GitHub das Programm `gh`. Wo dieses nicht schreiben darf, zum Beispiel in Claude Code im Web, geht es über einen Klon des Dokumentationsrepos: `KILOOP_ARBEITSKOPIE` nennt dessen Ordner, gespeichert wird dann mit `git push`.
+
 Zum Archivieren und für die Dokumentation pro Stufe braucht es zusätzlich das Programm OpenSpec (`npm install -g @fission-ai/openspec`, Node.js ab 22.20). Geprüft mit Version 2.5.0. Der Skill des Kunden kommt ohne aus.
 
 Wie die Flags in den Code kommen und was der Ablauf beim Ausrollen tun muss, steht in [feature-flags.md](plugins/kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten/references/feature-flags.md).

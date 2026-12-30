@@ -358,5 +358,56 @@ for name in dir(GitHub):
         setattr(Einrichten, name, None)
 
 
+class ArbeitskopieTest(unittest.TestCase):
+    """Dateien über einen Klon statt über die API, wo nur git schreiben darf."""
+
+    def setUp(self):
+        ordner = tempfile.TemporaryDirectory()
+        self.addCleanup(ordner.cleanup)
+        self.tmp = Path(ordner.name)
+        self.env = {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_AUTHOR_NAME": "T", "GIT_AUTHOR_EMAIL": "t@example.ch",
+                    "GIT_COMMITTER_NAME": "T", "GIT_COMMITTER_EMAIL": "t@example.ch", "NO_PROXY": "127.0.0.1",
+                    "no_proxy": "127.0.0.1", "KILOOP_REPO": "https://github.com/test/doku", "KILOOP_TOKEN": "geheim"}
+        self.git("init", "-q", "--bare", "-b", "main", "test/doku.git")
+        self.git("clone", "-q", "test/doku.git", "a")
+        (self.tmp / "a/README.md").write_text("# Doku")
+        self.git("-C", "a", "checkout", "-q", "-B", "main")
+        self.git("-C", "a", "add", ".")
+        self.git("-C", "a", "commit", "-qm", "Anfang")
+        self.git("-C", "a", "push", "-q", "origin", "main")
+        for k in "bcd":
+            self.git("clone", "-q", "test/doku.git", k)
+        self.server = neuer_server()
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.addCleanup(self.server.server_close)
+        self.addCleanup(self.server.shutdown)
+        self.env["KILOOP_API"] = f"http://127.0.0.1:{self.server.server_port}"
+
+    def git(self, *args):
+        return subprocess.run(["git", *args], cwd=self.tmp, env=self.env, check=True, capture_output=True, text=True).stdout
+
+    def ruf(self, klon, *args, text="", ok=True):
+        r = subprocess.run([sys.executable, SKRIPT, *args], input=text, capture_output=True, text=True,
+                           env={**self.env, "KILOOP_ARBEITSKOPIE": str(self.tmp / klon)})
+        self.assertEqual(r.returncode == 0, ok, r.stdout + r.stderr)
+        return r.stdout + r.stderr
+
+    def test_ganzer_weg_auch_gleichzeitig(self):
+        (self.tmp / "a/entwurf.txt").write_text("nicht angefasst")
+        self.ruf("a", "einrichten")
+        with ThreadPoolExecutor(4) as pool:
+            list(pool.map(lambda k: self.ruf(k, "erfassen", "--titel", f"Wunsch {k}", "--ohne-regeln", "--datei", "-", text=TEXT), "abcd"))
+        self.assertIn("4", self.git("-C", "test/doku.git", "show", "main:openspec/nummer.txt"))
+        self.ruf("a", "zurueckziehen", "1", "--datei", "-", text="Nicht mehr nötig.")
+        pfade = self.git("-C", "test/doku.git", "ls-tree", "-r", "--name-only", "main")
+        self.assertRegex(pfade, r"changes/archive/\S+-001-wunsch")
+        self.assertNotIn("changes/001-", pfade)
+        self.assertEqual(self.git("-C", "a", "status", "--porcelain").strip(), "?? entwurf.txt")
+
+    def test_falscher_klon(self):
+        self.env["KILOOP_REPO"] = "https://github.com/test/anderes"
+        self.assertIn("kein Klon", self.ruf("a", "einrichten", ok=False))
+
+
 if __name__ == "__main__":
     unittest.main()
