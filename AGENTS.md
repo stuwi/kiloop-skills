@@ -53,7 +53,9 @@ Die Labels heissen in allen drei Code-Repos gleich.
 
 ## In diesem Repo
 
-- Vor dem Merge nach `dev`: `python3 -m unittest discover tests`.
+- Vor dem Merge nach `dev`: `python3 -m unittest discover tests`, mit installiertem `openspec` (`npm install -g @fission-ai/openspec`), sonst fehlen die Prüfungen mit dem echten Programm.
+- Die Skills müssen in jedem Projekt funktionieren. Namen von Projekten, Stufen und Code-Repos gehören in deren Dokumentationsrepo, nicht hierher.
+- Beide Verfahren, OpenSpec und Issues, laufen über dieselben Befehle in `kiloop.py`. Eine Änderung immer mit beiden testen.
 - Claude installiert die Plugins vom Standardbranch `main`. Was dort liegt, geht an Kunden und Entwickler.
 - Dieses Repo ist öffentlich. Es enthält nie Tokens, Kundendaten oder Internes.
 - Neu geschrieben wird nur «kiloop». Welche früheren Schreibweisen weiter gelesen werden, steht im README unter «Name». Diese nicht entfernen, bestehende Anforderungen und Stories hängen daran.

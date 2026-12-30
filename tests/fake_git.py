@@ -3,6 +3,7 @@
 Start: fake_git.py PORT [DOKU-ORDNER]
 """
 import base64
+import hashlib
 import json
 import re
 import sys
@@ -13,12 +14,33 @@ from urllib.parse import parse_qs, urlparse
 ZEIT = "2026-12-28T08:00:00Z"
 
 
+def sha(text):
+    return hashlib.sha1(text.encode()).hexdigest()
+
+
 def neuer_server(port=0):
     class H(BaseHTTPRequestHandler):
         labels, issues, comments = [], {}, {}
         privat, labels_erlaubt = True, True
         forgejo = False  # Labels nur mit Nummer, eigene Adresse dafür, kurze Seiten
         dateien = {}  # Pfad -> Text; None: Token ohne Leserecht auf Dateien
+        commits = {}  # Nummer -> alle Dateien in diesem Stand
+        meldungen = []
+        dazwischen = None  # Wird einmal vor dem nächsten Speichern aufgerufen: jemand kommt zuvor
+        schreiben_erlaubt = True
+
+        @classmethod
+        def stand(c):
+            """Nummer des heutigen Standes."""
+            nr = sha(json.dumps(c.dateien, sort_keys=True))
+            c.commits[nr] = dict(c.dateien)
+            return nr
+
+        @classmethod
+        def stoere(c):
+            if c.dazwischen:
+                stoerung, c.dazwischen = c.dazwischen, None
+                stoerung()
 
         def log_message(self, *a):
             pass
@@ -54,18 +76,74 @@ def neuer_server(port=0):
 
             if pfad == "":
                 return self.antwort({"private": c.privat, "has_issues": True, "default_branch": "main"})
-            if pfad == "/git/trees/main":
-                if c.dateien is None:
-                    return self.antwort({"message": "Resource not accessible"}, 403)
+            if c.dateien is None and pfad.startswith(("/git/", "/contents", "/branches/")):
+                return self.antwort({"message": "Resource not accessible"}, 403)
+            if m != "GET" and not c.schreiben_erlaubt and pfad.startswith(("/git/", "/contents")):
+                return self.antwort({"message": "Resource not accessible"}, 403)
+            if pfad == "/branches/main":
+                nr = c.stand()
+                return self.antwort({"commit": {"id": nr} if c.forgejo else
+                                     {"sha": nr, "commit": {"tree": {"sha": "baum-" + nr}}}})
+            if pfad.startswith("/contents/") and m == "GET":
+                da = pfad.removeprefix("/contents/") in c.dateien
+                return self.antwort({"type": "file"} if da else {"message": "Not Found"}, 200 if da else 404)
+            if pfad.startswith("/git/trees/"):
                 if not c.dateien:
                     return self.antwort({"message": "Git Repository is empty."}, 409)
-                baum = [{"path": p, "type": "blob", "sha": str(n)} for n, p in enumerate(c.dateien)]
-                ab = (int(q["page"][0]) - 1) * 2 if c.forgejo else 0
-                bis = ab + 2 if c.forgejo else len(baum)
+                nr = pfad.removeprefix("/git/trees/")
+                dateien = c.dateien if nr == "main" else c.commits.get(nr)
+                if dateien is None:
+                    return self.antwort({"message": "Not Found"}, 404)
+                baum = [{"path": p, "type": "blob", "sha": sha(t)} for p, t in dateien.items()]
+                # So wenige pro Seite, dass Forgejo in den Tests immer mehrere Seiten hat.
+                ab = (int(q["page"][0]) - 1) * 5 if c.forgejo else 0
+                bis = ab + 5 if c.forgejo else len(baum)
                 return self.antwort({"truncated": bis < len(baum), "tree": baum[ab:bis]})
             if pfad.startswith("/git/blobs/"):
-                text = list(c.dateien.values())[int(pfad.rsplit("/", 1)[1])]
+                nr = pfad.rsplit("/", 1)[1]
+                text = next(t for d in [c.dateien, *c.commits.values()] for t in d.values() if sha(t) == nr)
                 return self.antwort({"content": base64.encodebytes(text.encode()).decode()})
+            # GitHub: Baum, Commit und Verweis einzeln
+            if pfad == "/git/trees" and not c.forgejo:
+                neu = dict(c.commits[d["base_tree"].removeprefix("baum-")])
+                for x in d["tree"]:
+                    if x.get("sha", "") is None:
+                        del neu[x["path"]]
+                    else:
+                        neu[x["path"]] = x["content"]
+                nr = sha(json.dumps(neu, sort_keys=True))
+                c.commits[nr] = neu
+                return self.antwort({"sha": "baum-" + nr}, 201)
+            if pfad == "/git/commits" and not c.forgejo:
+                c.eltern = {d["tree"].removeprefix("baum-"): (d["parents"][0], d["message"])}
+                return self.antwort({"sha": d["tree"].removeprefix("baum-")}, 201)
+            if pfad == "/git/refs/heads/main" and not c.forgejo:
+                c.stoere()
+                eltern, meldung = c.eltern[d["sha"]]
+                if d["force"] or eltern != c.stand():
+                    return self.antwort({"message": "Update is not a fast forward"}, 422)
+                c.dateien = dict(c.commits[d["sha"]])
+                c.meldungen = [*c.meldungen, meldung]
+                return self.antwort({"object": {"sha": d["sha"]}})
+            # Forgejo: alles in einem Aufruf, jede Datei mit der Nummer ihres alten Inhalts
+            if pfad == "/contents" and m == "POST" and c.forgejo:
+                vorher = c.stand()
+                c.stoere()
+                if c.stand() != vorher:  # So meldet es ein echter Server, nicht etwa mit 409.
+                    return self.antwort({"message": "cannot lock ref 'refs/heads/main'"}, 403)
+                neu = dict(c.dateien)
+                for x in d["files"]:
+                    da = x["path"] in neu
+                    if (x["operation"] == "create") == da:
+                        return self.antwort({"message": "repository file"}, 422)
+                    if da and x["sha"] != sha(neu[x["path"]]):
+                        return self.antwort({"message": "sha does not match"}, 409)
+                    if x["operation"] == "delete":
+                        del neu[x["path"]]
+                    else:
+                        neu[x["path"]] = base64.b64decode(x["content"]).decode()
+                c.dateien, c.meldungen = neu, [*c.meldungen, d["message"]]
+                return self.antwort({"commit": {}}, 201)
             if pfad == "/issues/comments":
                 return seite([k for liste in c.comments.values() for k in liste])
             if pfad == "/labels":

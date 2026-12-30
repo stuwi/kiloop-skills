@@ -5,9 +5,72 @@ Zwei Skills für Claude, die Kunde und Entwickler über ein gemeinsames Dokument
 | Skill | Plugin | Für wen | Aufgabe |
 | --- | --- | --- | --- |
 | [kiloop-anforderung-erfassen](plugins/kiloop-kunde/skills/kiloop-anforderung-erfassen/SKILL.md) | kiloop für Kunden (`kiloop-kunde`) | Kunde | Fragen zum Produkt stellen, Anforderungen per Text oder Sprache erfassen, gegen das Bestehende prüfen, Widersprüche entscheiden, offene Fragen abholen und beantworten, Stand abfragen |
-| [kiloop-anforderungen-abarbeiten](plugins/kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten/SKILL.md) | kiloop für Entwickler (`kiloop-entwickler`) | Entwickler | Anforderungen prüfen, als Story aufnehmen, rückfragen, gelöst melden |
+| [kiloop-anforderungen-abarbeiten](plugins/kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten/SKILL.md) | kiloop für Entwickler (`kiloop-entwickler`) | Entwickler | Anforderungen prüfen und freigeben, als Stories aufnehmen, rückfragen, Stufen zusammenstellen, gelöst melden |
 
-Jede Anforderung ist ein Issue im Dokumentationsrepo, auf GitHub oder auf einem eigenen Server mit Forgejo, und trägt genau eines der Labels «Entscheid offen», «Neue Anforderung», «Rückfrage», «In Arbeit», «Gelöst» oder «Zurückgezogen».
+Jede Anforderung ist eine Change nach [OpenSpec](https://openspec.dev) im Dokumentationsrepo, auf GitHub oder auf einem eigenen Server mit Forgejo. Issues gibt es nur in den Code-Repos, als Aufgaben für die Umsetzung. Was auf welcher Stufe an ist, bestimmen Feature-Flags nach [OpenFeature](https://openfeature.dev).
+
+Die Skills enthalten nur den Ablauf und nichts über einzelne Projekte. Anforderungen und Dokumentation liegen immer im eigenen, privaten Dokumentationsrepo des Projekts.
+
+## Ablauf
+
+1. **Erfassen:** Der Kunde beschreibt seinen Wunsch in Claude. Der Skill prüft ihn gegen die Dokumentation, klärt Offenes mit Fragekarten und leitet die Regeln ab. Er beurteilt die Machbarkeit, nicht den Aufwand.
+2. **Bestätigen:** Der Kunde sagt Ja. Eine kleine Änderung ist damit freigegeben, alles andere sieht der Entwickler durch.
+3. **Umsetzen:** Pro betroffenes Code-Repo entsteht ein Issue. Alle fragen dasselbe Flag ab.
+4. **Ausrollen:** Dev bekommt alles von selbst. Für Test und Prod wählt der Entwickler, welche Anforderungen dabei sind.
+5. **Abschliessen:** Läuft die Anforderung auf Prod, wird sie als gelöst gemeldet. Läuft sie überall, kommt das Flag aus dem Code, und die Change wird archiviert. Ihre Regeln gehören ab dann zu den gültigen.
+
+| Stand | Bedeutung | Wer ist am Zug |
+| --- | --- | --- |
+| Entscheid offen | mit etwas Bestehendem nicht vereinbar | Kunde |
+| Neue Anforderung | erfasst, noch nicht freigegeben | Entwickler |
+| Rückfrage | der Entwickler braucht eine Antwort | Kunde |
+| Freigegeben | darf umgesetzt werden | Umsetzung |
+| In Arbeit | Issues in den Code-Repos bestehen | Umsetzung |
+| Gelöst | läuft auf Prod und ist zurückgemeldet | niemand |
+| Zurückgezogen | vom Kunden beendet, im Archiv | niemand |
+
+## Aufbau im Dokumentationsrepo
+
+```text
+openspec/
+  kiloop.json                 Einstellungen: Freigabe und Stufen
+  config.yaml                 Vorgaben für OpenSpec, Sprache Deutsch
+  nummer.txt                  zuletzt vergebene Nummer
+  specs/<bereich>/spec.md     Regeln, die überall gelten
+  changes/012-kurzer-name/    eine Anforderung, der Name ist auch das Flag
+    .openspec.yaml            Nummer, Stand, Freigabe, Flag
+    proposal.md               Anlass, Wunsch, Abgleich
+    specs/<bereich>/spec.md   was sich an den Regeln ändert
+    verlauf.md                Rückfragen, Antworten, Entscheide
+    tasks.md                  ein Punkt pro Issue im Code-Repo
+  changes/archive/            abgeschlossen oder zurückgezogen
+stufen/
+  dev.json, test-1.json …     Auswahl pro Stufe, im Format von flagd
+  ausgerollt/<stufe>.json     was wirklich läuft, pro Code-Repo
+```
+
+Es gibt nur einen Stand der Dokumentation und keinen Branch pro Stufe. Welche Regeln auf einer Stufe gelten, folgt aus den gültigen Regeln und dem, was dort läuft. `kiloop.py doku <stufe>` erzeugt daraus eine lesbare Fassung.
+
+### Einstellungen
+
+```json
+{
+  "freigabe": "klein",
+  "stufen": [
+    {"name": "dev", "titel": "Dev", "automatisch": true},
+    {"name": "test-1", "titel": "Test 1"},
+    {"name": "prod", "titel": "Prod", "produktiv": true}
+  ]
+}
+```
+
+| `freigabe` | Ohne Freigabe des Entwicklers geht in die Umsetzung |
+| --- | --- |
+| `klein` | nur eine kleine Änderung: etwas Bestehendes in einem einzigen Bereich, ohne Widerspruch und offene Punkte, und ohne Rechte, Anmeldung, gespeicherte Daten, Kosten oder Schnittstellen |
+| `alles` | alles, bei dem nichts offen ist |
+| `nichts` | nichts |
+
+Nach einer Rückfrage gibt in jedem Fall der Entwickler frei. Auf einer Stufe mit `automatisch` ist Neues von selbst an. Auf der Stufe mit `produktiv` muss eine Anforderung laufen, bevor sie als gelöst gemeldet wird. Fehlen die Stufen, gibt es keine Flags.
 
 ## Wissen aus dem Dokumentationsrepo
 
@@ -19,7 +82,7 @@ Vor dem Übermitteln prüft der Kunden-Skill jede Anforderung gegen die Dokument
 
 | Fall | Folge |
 | --- | --- |
-| Neu und passt | Wird sofort aufgenommen |
+| Neu und passt | Wird nach dem Ja des Kunden aufgenommen |
 | Widerspricht Früherem, ist aber umsetzbar | Wird aufgenommen, mit einer sichtbaren Info |
 | Mit Bestehendem nicht vereinbar | Der Kunde löst es zuerst. Bis dahin höchstens «Entscheid offen», nicht beim Entwickler |
 | Nicht klar, wie es gemeint ist | Der Skill fragt im Chat nach, bevor er etwas aufnimmt |
@@ -32,23 +95,37 @@ Als Wissen zählen alle Textdateien im Repo (`.md`, `.mdx`, `.txt`, `.adoc`, `.r
 
 ### 1. Dokumentationsrepo
 
-Pro Kundenprojekt ein eigenes, **privates** Repo mit eingeschalteten Issues. Die Labels legt der Skill beim ersten Prüfen selbst an.
+Pro Projekt ein eigenes, **privates** Repo mit mindestens einer Datei. Der Entwickler richtet es einmal ein:
+
+```bash
+python3 kiloop.py einrichten --stufen dev,test-1,test-2,prod --freigabe klein
+```
+
+Das legt `openspec/` und `stufen/` an und ändert nichts Bestehendes. Ohne Stufen und Flags geht es mit `--ohne-stufen`. In Claude genügt die Bitte «Richte das Dokumentationsrepo für kiloop ein».
 
 ### 2. Token
 
-Das Token gilt nur für das Dokumentationsrepo dieses einen Kunden, darf Issues lesen und schreiben und Dateien nur lesen. Setz wenn möglich ein Ablaufdatum und notier es dir.
+Das Token gilt nur für das Dokumentationsrepo dieses einen Kunden und darf dort Dateien lesen und schreiben. Setz wenn möglich ein Ablaufdatum und notier es dir.
 
 **Forgejo** (ab Version 15), unter **Einstellungen → Anwendungen → Zugriffstoken**:
 
 - **Repositorys:** «Bestimmte Repositorys», nur das Dokumentationsrepo
-- **Berechtigungen:** `issue` Lesen und Schreiben, `repository` Lesen, alles andere kein Zugriff
+- **Berechtigungen:** `repository` Lesen und Schreiben, alles andere kein Zugriff
 
 **GitHub**, unter **Settings → Developer settings → Personal access tokens → Fine-grained tokens**:
 
 - **Repository access:** nur das Dokumentationsrepo
-- **Permissions:** Issues «Read and write», Contents «Read-only»
+- **Permissions:** Contents «Read and write»
 
 Der Kunde braucht kein eigenes Konto. Seine Einträge erscheinen unter dem Konto, das das Token erstellt hat. Darum kennzeichnet das Skript jeden Beitrag mit seinem Absender.
+
+**Schreibrecht begrenzen.** Ein solches Token kann technisch jede Datei im Repo ändern, auch die Auswahl der Stufen und die Anweisungen für Claude. Auf Forgejo lässt sich das eingrenzen:
+
+1. Ein eigenes Konto für den Kunden anlegen, als Mitarbeiter mit Schreibrecht hinzufügen und das Token dort erstellen.
+2. `main` als geschützten Branch einrichten und Pushes nur für das Konto des Entwicklers erlauben.
+3. Als ungeschützte Dateimuster `openspec/changes/**;openspec/nummer.txt` eintragen.
+
+Damit kann der Kunde erfassen, antworten und zurückziehen, aber nichts anderes ändern. Ausprobiert mit Gitea 1.27, aus dem Forgejo entstanden ist, auf Forgejo selbst noch nicht. GitHub kennt für `main` keine solche Ausnahme nach Dateien. Dort gilt: das Token nur Leuten geben, denen du das ganze Repo anvertraust, und Änderungen ausserhalb von `openspec/changes/` im Verlauf im Auge behalten.
 
 ### 3. Claude des Kunden
 
@@ -68,7 +145,7 @@ Der Kunde braucht kein eigenes Konto. Seine Einträge erscheinen unter dem Konto
 
    Der Ordner ist freiwillig. Ist er gesetzt, zählt nur er als Wissen, der Rest des Repos bleibt aussen vor. Das Token selbst kann aber das ganze Repo lesen.
 
-   Wer die Projektanweisungen lesen kann, sieht auch das Token. Damit lässt sich das Dokumentationsrepo dieses einen Kunden lesen und dort Anforderungen ändern. Bei Verdacht das Token löschen und ein neues eintragen.
+   Wer die Projektanweisungen lesen kann, sieht auch das Token. Damit lässt sich das Dokumentationsrepo dieses einen Kunden lesen und ändern. Bei Verdacht das Token löschen und ein neues eintragen.
 4. Den Link zu diesem Projekt in der kiloop-App beim Kunden hinterlegen.
 
 Wo Umgebungsvariablen möglich sind, gehen auch `KILOOP_REPO`, `KILOOP_ORDNER` und `KILOOP_TOKEN`. Soll der Skill ohne Projekt in jedem Chat laufen, kann dem Paket eine `kiloop.json` mit `{"repo": "...", "ordner": "...", "token": "..."}` beiliegen. Dieses Paket nur dem einen Kunden geben und nie in ein Repo legen.
@@ -84,7 +161,19 @@ claude plugin install kiloop-entwickler@kiloop
 
 Danach `KILOOP_REPO` und bei Bedarf `KILOOP_ORDNER` setzen, dazu `KILOOP_TOKEN`. Bei GitHub genügt auch ein angemeldetes `gh`.
 
+Zum Archivieren und für die Dokumentation pro Stufe braucht es zusätzlich das Programm OpenSpec (`npm install -g @fission-ai/openspec`, Node.js ab 22.20). Geprüft mit Version 2.5.0. Der Skill des Kunden kommt ohne aus.
+
+Wie die Flags in den Code kommen und was der Ablauf beim Ausrollen tun muss, steht in [feature-flags.md](plugins/kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten/references/feature-flags.md).
+
 **Dieses Repo enthält nie Tokens oder Kundendaten.**
+
+## Verfahren mit Issues
+
+Liegt im Dokumentationsrepo kein `openspec/kiloop.json`, arbeiten die Skills wie bisher: Jede Anforderung ist ein Issue mit genau einem Label. Bestehende Projekte laufen so ohne Anpassung weiter, ohne Freigabe, Regeln und Stufen. Das Token braucht dort Schreibrecht auf Issues und Leserecht auf Dateien.
+
+Umstellen: alle offenen Anforderungen abschliessen, das Token anpassen, `einrichten` ausführen. Die Nummern gehen nach den Issues weiter. Abgeschlossene Issues bleiben, wo sie sind, zählen aber nicht mehr zum Wissen.
+
+**Die kiloop-App liest bisher nur Issues.** Bis sie angepasst ist, zeigt sie bei einem umgestellten Projekt keine Anforderungen. Die Dokumentation zeigt sie weiter.
 
 ## Links aus der kiloop-App
 
@@ -107,21 +196,37 @@ Der Skill erkennt die Texte am Anfang und am Sinn, der genaue Wortlaut darf sich
 
 ## Format der Beiträge
 
-Der Text jeder Anforderung und jeder Kommentar aus den Skills beginnt mit einer unsichtbaren Kennzeichnung, zum Beispiel `<!-- kiloop:rueckfrage -->`. Die kiloop-App kann sie auswerten.
+Jeder Beitrag in `verlauf.md` beginnt mit einer unsichtbaren Kennzeichnung samt Zeitpunkt (UTC), zum Beispiel `<!-- kiloop:rueckfrage 2026-12-30T14:05:00Z -->`. Darauf folgen eine fette Überschrift und der Text. Bei Issues steht dieselbe Kennzeichnung ohne Zeitpunkt am Anfang jedes Kommentars.
+
+Eigene Angaben stehen in `.openspec.yaml`, je eine Zeile pro Feld, der Wert ist gültiges JSON. OpenSpec lässt Felder mit `x-` ausdrücklich zu:
+
+```yaml
+schema: spec-driven
+created: 2026-12-30
+x-kiloop-nummer: 12
+x-kiloop-stand: "In Arbeit"
+x-kiloop-freigabe: "Kunde"
+x-kiloop-erfasst: "2026-12-30T14:00:00Z"
+x-kiloop-geaendert: "2026-12-30T14:05:00Z"
+x-kiloop-flag: true
+```
+
+Der Titel ist die erste Zeile von `proposal.md`. Die Überschriften `Why` und `What Changes` verlangt OpenSpec, dem Kunden werden sie als «Worum es geht» und «Gewünscht» gezeigt.
 
 | Kennzeichnung | Absender | Stand danach |
 | --- | --- | --- |
-| `anforderung` | Kunde | Neue Anforderung, oder Entscheid offen |
-| `entscheid` | Kunde | Neue Anforderung |
-| `zurueckgezogen` | Kunde | Zurückgezogen, Issue geschlossen |
+| `anforderung` | Kunde | nur bei Issues: Neue Anforderung, oder Entscheid offen |
+| `entscheid` | Kunde | Neue Anforderung, bei einer kleinen Änderung Freigegeben |
+| `zurueckgezogen` | Kunde | Zurückgezogen, Change im Archiv |
 | `antwort` | Kunde | In Arbeit, falls schon aufgenommen, sonst Neue Anforderung |
 | `frage` | Kunde | wie `antwort`, falls eine Rückfrage offen ist, sonst unverändert |
-| `ergaenzung` | Kunde | unverändert |
+| `ergaenzung` | Kunde | unverändert. Ändert sie den Inhalt einer freigegebenen Anforderung: Neue Anforderung |
 | `nicht-geloest` | Kunde | Neue Anforderung |
 | `mitteilung` | Entwickler | unverändert |
 | `rueckfrage` | Entwickler | Rückfrage |
+| `freigegeben` | Entwickler | Freigegeben |
 | `uebernommen` | Entwickler | In Arbeit |
-| `geloest` | Entwickler | Gelöst, Issue geschlossen |
+| `geloest` | Entwickler | Gelöst |
 
 ## Name
 
@@ -179,3 +284,5 @@ Geprüft mit Claude Code 2.1.358:
 ```bash
 python3 -m unittest discover tests
 ```
+
+Liegt `openspec` im Pfad, prüfen die Tests die erzeugten Changes auch mit dem echten Programm.
