@@ -13,7 +13,8 @@
 - **THEN** {{was danach zu sehen ist}}
 
 <!-- Hinweis: Eine Regel pro Requirement, dazu mindestens ein Scenario, auch für Ausnahmen und Fehler. Gross und englisch bleiben
-MUST, SHALL, WHEN, THEN und AND. Nur, was heute gilt. Unsicheres nach der Regel als eigene Zeile «**Ungeprüft:** …». -->
+MUST, SHALL, WHEN, THEN und AND. Nur, was heute gilt. Unsicheres vor dem ersten Scenario als
+eigene Zeile «**Ungeprüft:** …». Der Text bis dorthin hat höchstens 500 Zeichen. -->
 
 ## Quellen
 

@@ -26,7 +26,7 @@ Gilt für jedes Dokumentationsrepo. Lies zuerst dessen `AGENTS.md`: Was dort ste
 | Übersicht der Funktionen | req42, Kapitel 4: nach Modulen und Epics, mit Link auf die Spec, ohne Regeln |
 | Regel, Grenzwert, Ausnahme, wer was darf | Spec |
 | Fachlicher Ablauf über mehrere Bereiche, Stände | req42, Kapitel 5 |
-| Verlangte Qualität, mit Messwert | req42, Kapitel 6 |
+| Verlangte Qualität, mit Messwert, für das Produkt als Ganzes | req42, Kapitel 6 |
 | Feste Vorgabe von aussen | req42, Kapitel 7 |
 | Bedeutung eines Wortes | req42, Kapitel 8 |
 | Geplantes | req42, Kapitel 11, oder eine offene Change |
@@ -38,13 +38,15 @@ Gilt für jedes Dokumentationsrepo. Lies zuerst dessen `AGENTS.md`: Was dort ste
 | Technisches Risiko, Altlast | arc42, Kapitel 11 |
 | Einrichten und Betreiben des Codes | README des Code-Repos |
 
+Bestimmt ein Messwert das Verhalten einer Funktion, zum Beispiel «Daten sind höchstens 30 Sekunden alt», gehört er in die Spec. Kapitel 6 verlinkt dorthin.
+
 Ziele, Randbedingungen, Qualität und Begriffe kennt auch arc42. Sie stehen nur in req42, die Kapitel 1, 2, 10 und 12 von arc42 fallen darum weg. Risiken sind geteilt: fachliche in req42, technische in arc42.
 
 Angelegt wird nur, was Inhalt hat. Ein leeres Kapitel ist kein Fortschritt.
 
 ### Handbuch
 
-Vier Arten von Seiten, je ein Ordner, sobald es eine Seite gibt: `einstieg/` (zum ersten Erfolg geführt), `anleitungen/` (eine Aufgabe lösen), `nachschlagen/` (Menü, Felder, Einstellungen), `hintergruende/` (Zusammenhänge verstehen). Misch sie nicht auf einer Seite. Das Handbuch beschreibt, was auf Prod läuft, in den Wörtern der Oberfläche und ohne technische Begriffe. Es wiederholt keine Regel im Wortlaut, sondern sagt, was man tut und sieht.
+Vier Arten von Seiten, je ein Ordner, sobald es eine Seite gibt: `einstieg/` (zum ersten Erfolg geführt), `anleitungen/` (eine Aufgabe lösen), `nachschlagen/` (Menü, Felder, Einstellungen), `hintergruende/` (Zusammenhänge verstehen). Misch sie nicht auf einer Seite. Hat das Produkt mehrere Rollen, bekommt `anleitungen/` einen Ordner pro Rolle. Das Handbuch beschreibt, was auf Prod läuft, in den Wörtern der Oberfläche und ohne technische Begriffe. Es wiederholt keine Regel im Wortlaut, sondern sagt, was man tut und sieht.
 
 ### Links
 
@@ -72,7 +74,7 @@ python3 scripts/doku.py geruest PFAD/ZUM/KLON --projekt "Name"
 | --- | --- |
 | `spec.md` | `openspec/specs/<bereich>/spec.md` |
 | `anforderungen/*.md` | `gesamtdoku/anforderungen/` |
-| `handbuch/*.md` | `gesamtdoku/handbuch/<art>/<thema>.md` |
+| `handbuch/*.md` | `gesamtdoku/handbuch/<art>/<thema>.md`, Anleitungen bei mehreren Rollen unter `anleitungen/<rolle>/` |
 | `architektur/*.md` | `architektur/` |
 | `architektur/09-entscheide/0000-muster.md` | `architektur/09-entscheide/0001-kurzer-titel.md`, dazu die `README.md` dort |
 
@@ -94,8 +96,9 @@ Sie entstehen direkt in `openspec/specs/<bereich>/spec.md`, ohne Change, denn es
 - Es steht nur drin, was heute gilt. Geplantes gehört in die Roadmap oder in eine Change, halb Gebautes nur mit dem Teil, der schon läuft. Regeln offener Changes bleiben dort, auch wenn sie auf Dev schon an sind.
 - Jede Regel hat mindestens ein Szenario und ist am Code belegt, am besten durch einen Test. Übernimm nicht jede Einzelheit des Codes: Eine Regel ist, was jemand bemerkt, wenn es sich ändert.
 - «Purpose» muss ausgefüllt sein und mindestens 50 Zeichen haben, sonst scheitert die strenge Prüfung.
+- Der Text einer Regel vor dem ersten Szenario hat höchstens 500 Zeichen, Tabellen und Hinweise eingerechnet. Ist er länger, teil die Regel auf oder verschieb Einzelheiten in Szenarien.
 - Unter «Quellen», nach «Requirements», stehen Belege und Entscheide mit Datum. OpenSpec lässt den Abschnitt beim Archivieren stehen.
-- Ist etwas unsicher, steht unter der Regel, vor dem ersten Szenario, «**Ungeprüft:** …» mit dem Grund. Erfinde nichts, auch keine Gründe für frühere Entscheide. Dort steht «nicht festgehalten».
+- Ist etwas unsicher, steht unter der Regel «**Ungeprüft:** …» mit dem Grund. Das und «**Offen:** …» gehören vor das erste Szenario, sonst zählen sie zum Beispiel. Erfinde nichts, auch keine Gründe für frühere Entscheide. Dort steht «nicht festgehalten».
 
 ## Nachführen bei jedem Feature
 
