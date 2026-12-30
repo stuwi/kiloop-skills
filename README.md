@@ -5,7 +5,7 @@ Zwei Skills für Claude, die Kunde und Entwickler über ein gemeinsames Dokument
 | Skill | Plugin | Für wen | Aufgabe |
 | --- | --- | --- | --- |
 | [kiloop-anforderung-erfassen](plugins/kiloop-kunde/skills/kiloop-anforderung-erfassen/SKILL.md) | kiloop für Kunden (`kiloop-kunde`) | Kunde | Fragen zum Produkt stellen, Anforderungen per Text oder Sprache erfassen, gegen das Bestehende prüfen, Widersprüche entscheiden, offene Fragen abholen und beantworten, Stand abfragen |
-| [kiloop-anforderungen-abarbeiten](plugins/kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten/SKILL.md) | kiloop für Entwickler (`kiloop-entwickler`) | Entwickler | Anforderungen prüfen und freigeben, als Stories aufnehmen, rückfragen, Stufen zusammenstellen, gelöst melden |
+| [kiloop-anforderungen-abarbeiten](plugins/kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten/SKILL.md) | kiloop für Entwickler (`kiloop-entwickler`) | Entwickler | Anforderungen prüfen und freigeben, als Stories aufnehmen, rückfragen, Stufen zusammenstellen, gelöst melden, die Dokumentation aufbauen, nachführen und prüfen |
 
 Jede Anforderung ist eine Change nach [OpenSpec](https://openspec.dev) im Dokumentationsrepo, auf GitHub oder auf einem eigenen Server mit Forgejo. Issues gibt es nur in den Code-Repos, als Aufgaben für die Umsetzung. Was auf welcher Stufe an ist, bestimmen Feature-Flags nach [OpenFeature](https://openfeature.dev).
 
@@ -43,6 +43,7 @@ openspec/
     specs/<bereich>/spec.md   was sich an den Regeln ändert
     verlauf.md                Rückfragen, Antworten, Entscheide
     tasks.md                  ein Punkt pro Issue im Code-Repo
+    doku.md                   vorbereiteter Text fürs Handbuch, bis zu «Gelöst»
   changes/archive/            abgeschlossen oder zurückgezogen
 stufen/
   dev.json, test-1.json …     Auswahl pro Stufe, im Format von flagd
@@ -90,6 +91,23 @@ Vor dem Übermitteln prüft der Kunden-Skill jede Anforderung gegen die Dokument
 ### Was als Wissen zählt
 
 Als Wissen zählen alle Textdateien im Repo (`.md`, `.mdx`, `.txt`, `.adoc`, `.rst`). Claude lädt sie bei Bedarf herunter und durchsucht sie direkt. Es braucht keinen Suchindex und keinen weiteren Dienst, und das Wissen ist immer aktuell. PDF- und Word-Dateien werden nicht gelesen.
+
+## Dokumentation aufbauen und aktuell halten
+
+Der Entwickler-Skill bringt ein festes Vorgehen und ein Gerüst mit. Die Dokumentation hat vier Teile, und jede Aussage steht nur an einem Ort:
+
+| Teil | Standard | Beantwortet |
+| --- | --- | --- |
+| Rahmen | [req42](https://github.com/Hruschka/req42-framework), schlank | Warum gibt es das Produkt? |
+| Verhalten | [OpenSpec](https://openspec.dev) | Was gilt heute genau? |
+| Handbuch | [Diátaxis](https://diataxis.fr) | Wie benutze ich es? |
+| Architektur | [arc42](https://arc42.org) mit [C4](https://c4model.com) und ADR | Wie ist es gebaut und warum so? |
+
+- **Am Anfang:** «Leg das Doku-Gerüst an» und «Dokumentiere das Projekt». Claude liest Dokumente, Code und Tests, zeigt zuerst die Gliederung und legt Widersprüche als Fragen vor.
+- **Bei jedem Feature:** Wer es umsetzt, führt die Dokumentation nach. Das Handbuch beschreibt, was auf Prod läuft, der neue Text erscheint darum erst mit «Gelöst».
+- **Von Zeit zu Zeit:** «Stimmt die Doku noch mit dem Code überein?», zum Beispiel monatlich oder vor einem Release. Einen Zeitplan richtet der Skill nicht von sich aus ein.
+
+Das ganze Vorgehen steht in [dokumentation.md](plugins/kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten/references/dokumentation.md), das Gerüst samt [Vorlage für die `AGENTS.md`](plugins/kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten/geruest/start/AGENTS.md) und Mustern im [Ordner daneben](plugins/kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten/geruest). Bestehende Dateien überschreibt es nie, und eine andere Gliederung bleibt, bis der Entwickler den Umbau will. Es geht auch in Projekten mit dem Verfahren «Issues».
 
 ## Einrichten
 

@@ -1,6 +1,6 @@
 ---
 name: kiloop-anforderungen-abarbeiten
-description: Hilft Entwicklern, Kundenanforderungen aus dem kiloop-Dokumentationsrepo (früher Klario) abzuarbeiten, also neue Anforderungen lesen, prüfen und freigeben, als Stories in die Code-Repos aufnehmen, Rückfragen stellen, wählen, was auf Test oder Prod kommt, und Gelöstes zurückmelden. Immer verwenden, wenn ein Entwickler nach neuen Anforderungen oder Antworten des Kunden fragt («was ist neu vom Kunden?», «gib Nummer 12 frei», «frag beim Kunden nach», «Story ist fertig, melde es zurück»), nach Stufen und Feature-Flags («was läuft auf Test 1?», «nimm 12 auf Prod mit») oder eine Story mit dem Verweis «kiloop-Anforderung» oder «Klario-Anforderung» umsetzt oder abschliesst. Nicht für Kunden, die eine Anforderung erfassen.
+description: Hilft Entwicklern, Kundenanforderungen aus dem kiloop-Dokumentationsrepo (früher Klario) abzuarbeiten, also neue Anforderungen lesen, prüfen und freigeben, als Stories in die Code-Repos aufnehmen, Rückfragen stellen, wählen, was auf Test oder Prod kommt, und Gelöstes zurückmelden. Baut auch die Dokumentation des Projekts auf, führt sie nach und prüft sie gegen den Code. Immer verwenden, wenn ein Entwickler nach neuen Anforderungen oder Antworten des Kunden fragt («was ist neu vom Kunden?», «gib Nummer 12 frei», «frag beim Kunden nach», «Story ist fertig, melde es zurück»), nach Stufen und Feature-Flags («was läuft auf Test 1?», «nimm 12 auf Prod mit»), nach der Dokumentation («dokumentiere das Projekt», «leg das Doku-Gerüst an», «stimmt die Doku noch mit dem Code überein?») oder eine Story mit dem Verweis «kiloop-Anforderung» oder «Klario-Anforderung» umsetzt oder abschliesst. Nicht für Kunden, die eine Anforderung erfassen.
 ---
 
 # Anforderungen abarbeiten
@@ -17,6 +17,7 @@ Du bist das Bindeglied zwischen dem Kunden und dem Code:
 | `verlauf.md`, `.openspec.yaml` | Gespräch, Stand, Freigabe | nur das Skript |
 | `tasks.md` | ein Punkt pro Issue im Code-Repo | nur das Skript |
 | `design.md` | technischer Entwurf, nur wenn nötig | du, direkt im Repo |
+| `doku.md` | vorbereiteter Text fürs Handbuch, bis zu «Gelöst» | du, direkt im Repo |
 
 Der Name des Ordners ist zugleich der Name des Feature-Flags. Die gültigen Regeln stehen in `openspec/specs/`.
 
@@ -98,6 +99,7 @@ Als [Rolle] möchte ich [Ziel], damit [Nutzen].
 ## Abnahmekriterien
 - [ ] Aus den Beispielen (Scenario) der Regeln, soweit sie dieses Repo betreffen
 - [ ] Hinter dem Flag `012-kurzer-name`: Ist es aus, verhält sich alles wie bisher
+- [ ] Dokumentation nachgeführt: Regeln stimmen mit der Umsetzung überein, Text fürs Handbuch vorbereitet, Architektur angepasst, soweit betroffen
 
 ## Hinweise zur Umsetzung
 Stelle in der Dokumentation aus «Betrifft», falls vorhanden.
@@ -140,6 +142,8 @@ Hat der **Kunde** etwas gefragt («Frage des Kunden»), antworte mit `mitteilen 
 
 Wie das Flag in den Code kommt, steht in [references/feature-flags.md](references/feature-flags.md). Lies das vor der ersten Story mit Flag in einem Repo.
 
+Zur Umsetzung gehört die Dokumentation. Ein Feature ist erst fertig, wenn sie nachgeführt ist, auch wenn die Vorlage des Entwicklungsrepos nichts dazu sagt. Zuständig bist du, wenn du die Story umsetzt. Den Text fürs Handbuch bereitest du jetzt vor, er erscheint erst mit «Gelöst». Was wohin gehört, steht in [references/dokumentation.md](references/dokumentation.md), Abschnitt «Nachführen bei jedem Feature».
+
 Setz eine Story nur um, wenn der Entwickler das möchte, und nach den Regeln des Entwicklungsrepos. Zeigt sich dabei eine offene Frage, die nur der Kunde beantworten kann, geh zu 3b.
 
 ## 5. Stufen: was kommt wohin?
@@ -175,6 +179,7 @@ python3 scripts/kiloop.py ausgerollt prod --repo konto/web --code COMMIT --auswa
 
 - Sind **alle** Stories mit dem Verweis auf diese Anforderung, neu oder alt geschrieben, abgeschlossen und die Änderungen in dem Zweig, aus dem ausgeliefert wird? Ein Entwicklungszweig wie `dev` genügt nicht.
 - Sind alle Beispiele der Regeln erfüllt?
+- Ist die Dokumentation bereit, also der Text fürs Handbuch vorbereitet und die Architektur nachgeführt, soweit betroffen?
 - Läuft die Anforderung auf der letzten Stufe (Prod)? Das Skript prüft es anhand von `stufen/ausgerollt/`. Fehlt der Eintrag, obwohl sie dort läuft, trag ihn mit `ausgerollt` nach. `--bestaetigt` umgeht die Prüfung, das nimmst du nur, wenn der Entwickler es ausdrücklich bestätigt.
 
 Spricht etwas Konkretes dagegen, zum Beispiel ein fehlender Knopf im Code, nenn es dem Entwickler und warte auf seine Bestätigung, auch wenn er das Senden schon freigegeben hat. Ein falsches «Gelöst» kostet mehr Vertrauen als eine Rückfrage an ihn.
@@ -185,7 +190,7 @@ Schreib dann zwei bis fünf Sätze an den Kunden: was jetzt möglich ist, wo er 
 python3 scripts/kiloop.py geloest 12 --datei /tmp/loesung.md
 ```
 
-Der Befehl setzt «Gelöst» und nennt den nächsten Schritt. Hat sich für den Kunden die Bedienung geändert und liegt im Dokumentationsrepo eine Dokumentation dazu, schlag dem Entwickler die nötige Anpassung vor, an der Stelle aus «Betrifft» und passend zur bestehenden Gliederung. Jede neue Anforderung wird gegen diese Dokumentation geprüft. Ist sie veraltet, meldet der Abgleich falsche Widersprüche.
+Der Befehl setzt «Gelöst» und nennt den nächsten Schritt. Übernimm danach den vorbereiteten Text ins Handbuch und lösch `doku.md` im selben Commit, siehe [references/dokumentation.md](references/dokumentation.md). Fehlt er und hat sich die Bedienung geändert, schreib ihn jetzt, an der Stelle aus «Betrifft» und passend zur bestehenden Gliederung. Verlangt das Projekt dafür eine Freigabe, hol sie zuerst. Jede neue Anforderung wird gegen diese Dokumentation geprüft. Ist sie veraltet, meldet der Abgleich falsche Widersprüche.
 
 ## 7. Aufräumen und archivieren
 
@@ -201,9 +206,19 @@ openspec archive 012-kurzer-name --yes
 git add -A openspec && git commit -m "Anforderung 12 archiviert" && git push
 ```
 
-Damit gehen die Regeln in `openspec/specs/` über, und die Change liegt im Archiv. Ergänze bei einem neuen Bereich den Abschnitt «Purpose» in seiner `spec.md`, OpenSpec setzt dort nur einen Platzhalter. Ohne Flag entfallen die Schritte 1 bis 3. Stand die Regel vorher anderswo in der Dokumentation, ersetz sie dort durch einen Verweis, damit sie nur einmal steht.
+Damit gehen die Regeln in `openspec/specs/` über, und die Change liegt im Archiv. Ergänze bei einem neuen Bereich den Abschnitt «Purpose» in seiner `spec.md`, OpenSpec setzt dort nur einen Platzhalter. Ohne Flag entfallen die Schritte 1 bis 3. Stand die Regel vorher anderswo in der Dokumentation, ersetz sie dort durch einen Verweis, damit sie nur einmal steht. Kommt eine Spec neu dazu oder fällt eine weg, führ die Übersicht in Kapitel 4 der Anforderungen nach.
 
 `--yes` archiviert auch mit offenen Aufgaben. Archiviere darum nur, was «Gelöst» ist.
+
+## 8. Dokumentation
+
+Aufbauen, nachführen und prüfen beschreibt [references/dokumentation.md](references/dokumentation.md). Lies das, bevor du an der Dokumentation arbeitest.
+
+- **Gerüst anlegen:** `python3 scripts/doku.py geruest PFAD/ZUM/KLON --projekt "Name"`, überschreibt nichts.
+- **Projekt dokumentieren:** Bestandsaufnahme aus Dokumenten, Code und Tests. Die Gliederung zeigst du zuerst, Widersprüche werden zu Fragen.
+- **Mit dem Code vergleichen:** Klare Fehler behebst du, alles andere legst du vor. Einen Zeitplan richtest du nie von dir aus ein.
+
+Dafür brauchst du keine Anforderung des Kunden. Hat das Projekt eine eigene Gliederung, bleibt sie, bis der Entwickler den Umbau will.
 
 ## Regeln für den Verlauf
 
