@@ -175,7 +175,7 @@ Liegt im Dokumentationsrepo kein `openspec/kiloop.json`, arbeiten die Skills wie
 
 Umstellen: alle offenen Anforderungen abschliessen, das Token anpassen, `einrichten` ausführen. Die Nummern gehen nach den Issues weiter. Abgeschlossene Issues bleiben, wo sie sind, zählen aber nicht mehr zum Wissen.
 
-**Die kiloop-App liest bisher nur Issues.** Bis sie angepasst ist, zeigt sie bei einem umgestellten Projekt keine Anforderungen. Die Dokumentation zeigt sie weiter.
+Die kiloop-App liest beide Verfahren und erkennt selber, welches gilt.
 
 ## Links aus der kiloop-App
 
