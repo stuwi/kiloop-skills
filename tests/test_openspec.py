@@ -298,6 +298,69 @@ class GitHub(unittest.TestCase):
         self.assertIn("Gelöst", self.ruf("liste", "--alle"))
         self.assertIn("neue Anforderung", self.ruf("antworten", "1", "--nicht-geloest", text="x", ok=False))
 
+    def flags(self):
+        return {s: set(json.loads(self.d.dateien[f"stufen/{s}.json"])["flags"]) for s in ("dev", "test-1", "test-2", "prod")}
+
+    def test_zurueckziehen_waehlt_ueberall_ab(self):
+        self.in_arbeit()
+        self.in_arbeit(titel="Mahnung", bereich="mahnungen", regeln=REGELN.replace("Rechnung als PDF", "Mahnung"))
+        self.ruf("auswahl", "prod", "--an", "1", "2")
+        self.ruf("ausgerollt", "dev", "--repo", "test/web", "--code", "a")
+        self.assertNotIn("ENTWICKLER", self.ruf("liste"))
+        self.assertIn("schon Stories", self.ruf("zurueckziehen", "1", text="Bleibt wie heute"))
+        self.assertEqual([self.an(s) for s in ("dev", "test-1", "prod")], [{"002-mahnung"}, set(), {"002-mahnung"}])
+        aus = self.ruf("liste")
+        self.assertIn("FÜR DEN ENTWICKLER: #1 Rechnungen als PDF ist zurückgezogen", aus)
+        self.assertIn("test/web#40", aus)
+        self.assertNotIn("noch ausgewählt", aus)
+        aus = self.ruf("stufen")
+        self.assertIn("Dev: läuft noch, abgewählt", aus)
+        self.assertNotIn("ACHTUNG", aus)
+        self.assertIn("ist zurückgezogen", self.ruf("auswahl", "dev", "--an", "1", ok=False))
+        # Ohne Bestätigung bleibt der Eintrag, mit ihr verschwinden Flag und Hinweis.
+        vorher = self.d.stand()
+        self.assertIn("ACHTUNG", self.ruf("aufraeumen", "1"))
+        self.assertEqual(self.d.stand(), vorher)
+        self.ruf("aufraeumen", "1", "--code-entfernt")
+        self.assertEqual(set().union(*self.flags().values()), {"002-mahnung"})
+        self.assertEqual(self.an("prod"), {"002-mahnung"})
+        self.assertIn("[x] 2.1", self.d.dateien[f"{self.ordner()}/tasks.md"])
+        self.assertNotIn("ENTWICKLER", self.ruf("liste"))
+        self.assertNotIn("#1", self.ruf("stufen"))
+        self.assertIn("nichts aufzuräumen", self.ruf("aufraeumen", "1", "--code-entfernt", ok=False))
+
+    def test_zurueckziehen_mit_begrenztem_token(self):
+        self.in_arbeit()
+        self.d.nur_changes = True
+        self.ruf("zurueckziehen", "1", text="Bleibt wie heute")
+        self.assertEqual(self.stand(), "Zurückgezogen")
+        self.assertEqual(self.an("dev"), {"001-rechnungen-als-pdf"})
+        self.d.nur_changes = False
+        self.assertIn("noch ausgewählt", self.ruf("liste"))
+        aus = self.ruf("aufraeumen", "1")
+        self.assertIn("abgewählt", aus)
+        self.assertIn("ACHTUNG", aus)
+        self.assertEqual(self.an("dev"), set())
+        self.assertIn("001-rechnungen-als-pdf", self.flags()["dev"])
+
+    def test_zurueckziehen_ohne_flag_und_ohne_stories(self):
+        self.in_arbeit("--ohne-flag")
+        self.ruf("zurueckziehen", "1", text="x")
+        self.assertIn("ENTWICKLER: #1", self.ruf("liste"))
+        self.ruf("aufraeumen", "1", "--code-entfernt")
+        self.assertNotIn("ENTWICKLER", self.ruf("liste"))
+        self.erfasse()
+        self.assertNotIn("Stories", self.ruf("zurueckziehen", "2", text="x"))
+        self.assertNotIn("ENTWICKLER", self.ruf("liste"))
+        self.assertIn("nichts aufzuräumen", self.ruf("aufraeumen", "2", ok=False))
+
+    def test_zurueckziehen_trotz_gleichzeitiger_aenderung(self):
+        self.in_arbeit()
+        self.d.dazwischen = lambda: setattr(self.d, "dateien", {**self.d.dateien, "neu.md": "x"})
+        self.ruf("zurueckziehen", "1", text="x")
+        self.assertIn("neu.md", self.d.dateien)
+        self.assertEqual(self.an("dev"), set())
+
     def test_noch_nicht_geloest(self):
         self.in_arbeit()
         self.ruf("geloest", "1", "--bestaetigt", text="Fertig")

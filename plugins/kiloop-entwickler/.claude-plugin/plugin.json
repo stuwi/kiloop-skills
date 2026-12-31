@@ -1,7 +1,7 @@
 {
   "name": "kiloop-entwickler",
   "displayName": "kiloop für Entwickler",
-  "description": "Anforderungen der Kunden prüfen und freigeben, als Stories aufnehmen, rückfragen, Stufen zusammenstellen und als gelöst melden.",
+  "description": "Anforderungen der Kunden prüfen und freigeben, als Stories aufnehmen, rückfragen, Stufen zusammenstellen und als gelöst melden. Dazu die Dokumentation aufbauen, nachführen und prüfen.",
   "author": {
     "name": "stuwi"
   },

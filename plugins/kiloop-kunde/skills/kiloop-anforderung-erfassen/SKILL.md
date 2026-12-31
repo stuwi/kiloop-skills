@@ -360,7 +360,7 @@ Sieh zuerst mit `zeigen` nach. Bezieht sich der Kunde eindeutig auf eine Anforde
 
 ## Stand zeigen
 
-`liste` zeigt alles Offene, `liste --alle` auch Gelöstes und Zurückgezogenes. Nimm `--alle`, wenn der Kunde nach Erledigtem oder einer bestimmten Anforderung fragt. Beginn mit dem, was auf den Kunden wartet, und übersetze die Zustände:
+`liste` zeigt alles Offene, `liste --alle` auch Gelöstes und Zurückgezogenes. Nimm `--alle`, wenn der Kunde nach Erledigtem oder einer bestimmten Anforderung fragt. Zeilen mit «FÜR DEN ENTWICKLER» lässt du weg, sie gehen den Kunden nichts an. Beginn mit dem, was auf den Kunden wartet, und übersetze die Zustände:
 
 | Stand | So sagst du es dem Kunden |
 | --- | --- |

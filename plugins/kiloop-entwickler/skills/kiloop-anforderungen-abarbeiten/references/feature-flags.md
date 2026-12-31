@@ -71,4 +71,4 @@ Dev rollt bei jedem Pull Request automatisch aus. Test und Prod starten nur von 
 
 ## Entfernen
 
-Ein Flag ist auf Zeit. Läuft die Funktion auf allen Stufen und ist sie gelöst, kommt es samt dem alten Weg aus dem Code. Die Reihenfolge steht im Skill unter «Aufräumen und archivieren».
+Ein Flag ist auf Zeit. Läuft die Funktion auf allen Stufen und ist sie gelöst, kommt es samt dem alten Weg aus dem Code. Zieht der Kunde die Anforderung zurück, kommt es ebenfalls aus dem Code, diesmal samt dem neuen Weg. Beide Abläufe stehen im Skill unter «Aufräumen und archivieren».

@@ -597,6 +597,11 @@ class OpenSpec:
         dort = self.ausgerollt(name)
         return bool(repos) and all(i["id"] in dort.get(r, {}).get("an", []) for r in repos)
 
+    def abwaehlen(self, i):
+        """Dateien der Stufen, auf denen das Flag noch an ist, mit dem Flag auf aus."""
+        return {f"stufen/{s['name']}.json": flagdatei({**flags, i["id"]: False})
+                for s in self.stufen if (flags := self.flags(s["name"])).get(i["id"])}
+
     def stufenzeile(self, i):
         if not self.stufen or not i["meta"].get("flag"):
             return ""
@@ -767,6 +772,12 @@ def gespeichert(i, neu=None):
     print(f"#{i['number']} {i['title']}: Beitrag gespeichert, Stand «{neu or stand(i)}».")
 
 
+def nachzuarbeiten(i):
+    """Zurückgezogen, als es schon Stories gab: Code und Flag können noch bestehen."""
+    return (stand(i) == ZURUECK and bool(i.get("archiviert")) and not i["meta"].get("aufgeraeumt")
+            and bool(i["aufgaben"] or i["meta"].get("flag")))
+
+
 def nur_openspec(ablage):
     if not ablage.openspec:
         raise Fehler("Dieses Dokumentationsrepo läuft noch mit Issues. Der Befehl braucht OpenSpec, "
@@ -813,11 +824,11 @@ def cmd_pruefen(ablage, a):
 
 
 def cmd_liste(ablage, a):
-    issues = ablage.alle()
+    issues = alle = ablage.alle()
     if a.stand:
-        issues = [i for i in issues if a.stand in namen(i)]
+        issues = [i for i in alle if a.stand in namen(i)]
     elif not a.alle:
-        issues = [i for i in issues if stand(i) not in ERLEDIGT]
+        issues = [i for i in alle if stand(i) not in ERLEDIGT]
     for i in sorted(issues, key=lambda i: -i["number"]):
         zeile = f"#{i['number']} | {stand(i)} | {i['title']} | geändert {i['updated_at'][:10]}"
         verlauf = (ablage.verlauf(i)
@@ -830,6 +841,12 @@ def cmd_liste(ablage, a):
         print(zeile)
     if not issues:
         print("Keine Anforderungen gefunden.")
+    if ablage.openspec and a.stand in (None, ZURUECK):
+        for i in sorted(filter(nachzuarbeiten, alle), key=lambda i: i["number"]):
+            print(f"FÜR DEN ENTWICKLER: #{i['number']} {i['title']} ist zurückgezogen, dazu kann es schon Code geben "
+                  f"({', '.join(i['aufgaben']) or 'keine Story vermerkt'})."
+                  + (" Das Flag ist noch ausgewählt." if ablage.abwaehlen(i) else "")
+                  + f" Nächster Schritt: aufraeumen {i['number']}")
 
 
 def kopf(ablage, i):
@@ -978,8 +995,23 @@ def cmd_antworten(ablage, a):
 def cmd_zurueckziehen(ablage, a):
     i, text = ablage.hole(a.nr), lies(a.datei)
     erwarte(i, ENTSCHEID, NEU, RUECKFRAGE, FREIGEGEBEN, IN_ARBEIT)
-    ablage.melde(i, "zurueckgezogen", text, ZURUECK)
+    try:
+        # Kein Code soll sich mehr einschalten, der zu nichts mehr gehört.
+        weitere = ablage.abwaehlen(i) if ablage.openspec else {}
+    except Fehler:  # Eine fehlerhafte Datei einer Stufe ist Sache des Entwicklers.
+        weitere = {}
+    try:
+        ablage.melde(i, "zurueckgezogen", text, ZURUECK, weitere=weitere)
+    except Konflikt:
+        raise
+    except Fehler:
+        if not weitere:
+            raise
+        # Das Token des Kunden darf die Stufen vielleicht nicht ändern. Dann wählt «aufraeumen» ab.
+        ablage.melde(i, "zurueckgezogen", text, ZURUECK)
     gespeichert(i, ZURUECK)
+    if ablage.openspec and i["aufgaben"]:
+        print("Dazu gibt es schon Stories. Der Entwickler sieht das in seiner Übersicht.")
 
 
 def cmd_mitteilen(ablage, a):
@@ -1083,9 +1115,10 @@ def cmd_stufen(ablage, a):
     nur_openspec(ablage)
     if not ablage.stufen:
         return print("In diesem Projekt sind keine Stufen eingerichtet.")
-    alle = [i for i in ablage.alle() if i["meta"].get("flag") and not i["archiviert"]]
+    alle = [i for i in ablage.alle() if i["meta"].get("flag") and (not i["archiviert"] or nachzuarbeiten(i))]
     for i in sorted(alle, key=lambda i: i["number"]):
-        print(f"#{i['number']} {i['title']} | {stand(i)} | {ablage.stufenzeile(i).removeprefix('Stufen: ')}")
+        print(f"#{i['number']} {i['title']} | {stand(i)} | {ablage.stufenzeile(i).removeprefix('Stufen: ')}"
+              + (f" | noch aufzuräumen: aufraeumen {i['number']}" if i["archiviert"] else ""))
     if not alle:
         print("Keine Anforderung hat gerade ein Flag.")
     for s in ablage.stufen:
@@ -1105,6 +1138,8 @@ def cmd_auswahl(ablage, a):
     alle, zeilen = {i["number"]: i for i in ablage.alle()}, []
     for nr in a.an + a.aus:
         i = alle.get(nr)
+        if i and nachzuarbeiten(i):
+            raise Fehler(f"#{nr} ist zurückgezogen. Abwählen und entfernen geht mit «aufraeumen {nr}». Nichts geändert.")
         if not i or i["archiviert"] or not i["meta"].get("flag"):
             raise Fehler(f"#{nr} hat kein Flag und lässt sich nicht einzeln auswählen. Nichts geändert.")
         an = nr in a.an
@@ -1138,10 +1173,37 @@ def cmd_ausgerollt(ablage, a):
     print(f"Festgehalten: {a.repo} läuft auf {s['titel']} mit {len(repos[a.repo]['an'])} Flags.")
 
 
+def raeume_zurueckgezogenes_auf(ablage, i, code_entfernt):
+    """Zurückgezogenes darf überall sofort aus sein. Der Eintrag fällt erst weg, wenn der Code weg ist."""
+    nr, pfad = i["number"], i["pfad"]
+    if not nachzuarbeiten(i):
+        raise Fehler(f"#{nr} ist zurückgezogen, und es gibt nichts aufzuräumen. Nichts geändert.")
+    if not code_entfernt:
+        if weitere := ablage.abwaehlen(i):
+            ablage.speichere(f"Anforderung {nr}: zurückgezogen, auf allen Stufen abgewählt", weitere)
+            print(f"#{nr} ist auf allen Stufen abgewählt, wirksam ab dem nächsten Ausrollen.")
+        print(f"ACHTUNG: #{nr} ist zurückgezogen, der Code dazu kann aber noch bestehen"
+              f"{': ' + ', '.join(i['aufgaben']) if i['aufgaben'] else ''}. Der Eintrag bleibt, bis er entfernt ist. "
+              f"Ist das geschehen: aufraeumen {nr} --code-entfernt")
+        return
+    weitere = {f"{pfad}/.openspec.yaml": setze_kopfdaten(
+        ablage.text(f"{pfad}/.openspec.yaml"), {"flag": False, "aufgeraeumt": True, "geaendert": jetzt()})}
+    if aufgaben := ablage.text(f"{pfad}/tasks.md"):
+        weitere[f"{pfad}/tasks.md"] = aufgaben.replace("- [ ] 2.1 ", "- [x] 2.1 ")
+    for s in ablage.stufen:
+        flags = ablage.flags(s["name"])
+        if flags.pop(i["id"], None) is not None:
+            weitere[f"stufen/{s['name']}.json"] = flagdatei(flags)
+    ablage.speichere(f"Anforderung {nr}: Zurückgezogenes aufgeräumt", weitere)
+    print(f"#{nr} ist aufgeräumt, auf keiner Stufe steht noch ein Flag dazu. Archiviert ist sie schon.")
+
+
 def cmd_aufraeumen(ablage, a):
     """Das Flag aus den Stufen nehmen, nachdem es aus dem Code entfernt ist."""
     nur_openspec(ablage)
     i = ablage.hole(a.nr)
+    if stand(i) == ZURUECK:
+        return raeume_zurueckgezogenes_auf(ablage, i, a.code_entfernt)
     erwarte(i, GELOEST)
     if i["archiviert"] or not i["meta"].get("flag"):
         raise Fehler(f"#{a.nr} hat kein Flag mehr. Nichts geändert.")
@@ -1321,7 +1383,7 @@ def main():
     b.add_argument("--repo", required=True, help="Code-Repo, konto/repo")
     b.add_argument("--code", required=True, help="Commit des Codes")
     b.add_argument("--auswahl", help="Commit des Dokumentationsrepos, aus dem die Auswahl stammt")
-    b = befehl("aufraeumen", cmd_aufraeumen, "Entwickler: Flag entfernen, wenn es überall läuft")
+    b = befehl("aufraeumen", cmd_aufraeumen, "Entwickler: Flag entfernen, wenn es überall läuft oder zurückgezogen ist")
     b.add_argument("--code-entfernt", action="store_true", help="der Code fragt das Flag nicht mehr ab")
     b = befehl("doku", cmd_doku, "Regeln, wie sie auf einer Stufe gelten", nr=False)
     b.add_argument("stufe")

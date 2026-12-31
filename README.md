@@ -5,7 +5,7 @@ Zwei Skills für Claude, die Kunde und Entwickler über ein gemeinsames Dokument
 | Skill | Plugin | Für wen | Aufgabe |
 | --- | --- | --- | --- |
 | [kiloop-anforderung-erfassen](plugins/kiloop-kunde/skills/kiloop-anforderung-erfassen/SKILL.md) | kiloop für Kunden (`kiloop-kunde`) | Kunde | Fragen zum Produkt stellen, Anforderungen per Text oder Sprache erfassen, gegen das Bestehende prüfen, Widersprüche entscheiden, offene Fragen abholen und beantworten, Stand abfragen |
-| [kiloop-anforderungen-abarbeiten](plugins/kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten/SKILL.md) | kiloop für Entwickler (`kiloop-entwickler`) | Entwickler | Anforderungen prüfen und freigeben, als Stories aufnehmen, rückfragen, Stufen zusammenstellen, gelöst melden |
+| [kiloop-anforderungen-abarbeiten](plugins/kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten/SKILL.md) | kiloop für Entwickler (`kiloop-entwickler`) | Entwickler | Anforderungen prüfen und freigeben, als Stories aufnehmen, rückfragen, Stufen zusammenstellen, gelöst melden, die Dokumentation aufbauen, nachführen und prüfen |
 
 Jede Anforderung ist eine Change nach [OpenSpec](https://openspec.dev) im Dokumentationsrepo, auf GitHub oder auf einem eigenen Server mit Forgejo. Issues gibt es nur in den Code-Repos, als Aufgaben für die Umsetzung. Was auf welcher Stufe an ist, bestimmen Feature-Flags nach [OpenFeature](https://openfeature.dev).
 
@@ -18,6 +18,8 @@ Die Skills enthalten nur den Ablauf und nichts über einzelne Projekte. Anforder
 3. **Umsetzen:** Pro betroffenes Code-Repo entsteht ein Issue. Alle fragen dasselbe Flag ab.
 4. **Ausrollen:** Dev bekommt alles von selbst. Für Test und Prod wählt der Entwickler, welche Anforderungen dabei sind.
 5. **Abschliessen:** Läuft die Anforderung auf Prod, wird sie als gelöst gemeldet. Läuft sie überall, kommt das Flag aus dem Code, und die Change wird archiviert. Ihre Regeln gehören ab dann zu den gültigen.
+
+Zieht der Kunde etwas zurück, das schon in Arbeit ist, wird es auf allen Stufen abgewählt. Darf sein Token die Stufen nicht ändern, holt der Entwickler das mit `kiloop.py aufraeumen 12` nach. Die Liste der Anforderungen weist ihn darauf hin, dass Code dazu bestehen kann. Ist dieser entfernt, nimmt `aufraeumen 12 --code-entfernt` das Flag ganz aus den Stufen.
 
 | Stand | Bedeutung | Wer ist am Zug |
 | --- | --- | --- |
@@ -43,6 +45,7 @@ openspec/
     specs/<bereich>/spec.md   was sich an den Regeln ändert
     verlauf.md                Rückfragen, Antworten, Entscheide
     tasks.md                  ein Punkt pro Issue im Code-Repo
+    doku.md                   vorbereiteter Text fürs Handbuch, bis zu «Gelöst»
   changes/archive/            abgeschlossen oder zurückgezogen
 stufen/
   dev.json, test-1.json …     Auswahl pro Stufe, im Format von flagd
@@ -91,6 +94,23 @@ Vor dem Übermitteln prüft der Kunden-Skill jede Anforderung gegen die Dokument
 
 Als Wissen zählen alle Textdateien im Repo (`.md`, `.mdx`, `.txt`, `.adoc`, `.rst`). Claude lädt sie bei Bedarf herunter und durchsucht sie direkt. Es braucht keinen Suchindex und keinen weiteren Dienst, und das Wissen ist immer aktuell. PDF- und Word-Dateien werden nicht gelesen.
 
+## Dokumentation aufbauen und aktuell halten
+
+Der Entwickler-Skill bringt ein festes Vorgehen und ein Gerüst mit. Die Dokumentation hat vier Teile, und jede Aussage steht nur an einem Ort:
+
+| Teil | Standard | Beantwortet |
+| --- | --- | --- |
+| Rahmen | [req42](https://github.com/Hruschka/req42-framework), schlank | Warum gibt es das Produkt? |
+| Verhalten | [OpenSpec](https://openspec.dev) | Was gilt heute genau? |
+| Handbuch | [Diátaxis](https://diataxis.fr) | Wie benutze ich es? |
+| Architektur | [arc42](https://arc42.org) mit [C4](https://c4model.com) und ADR | Wie ist es gebaut und warum so? |
+
+- **Am Anfang:** «Leg das Doku-Gerüst an» und «Dokumentiere das Projekt». Claude liest Dokumente, Code und Tests, zeigt zuerst die Gliederung und legt Widersprüche als Fragen vor.
+- **Bei jedem Feature:** Wer es umsetzt, führt die Dokumentation nach. Das Handbuch beschreibt, was auf Prod läuft, der neue Text erscheint darum erst mit «Gelöst».
+- **Von Zeit zu Zeit:** «Stimmt die Doku noch mit dem Code überein?», zum Beispiel monatlich oder vor einem Release. Einen Zeitplan richtet der Skill nicht von sich aus ein.
+
+Das ganze Vorgehen steht in [dokumentation.md](plugins/kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten/references/dokumentation.md), das Gerüst samt [Vorlage für die `AGENTS.md`](plugins/kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten/geruest/start/AGENTS.md) und Mustern im [Ordner daneben](plugins/kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten/geruest). Bestehende Dateien überschreibt es nie, und eine andere Gliederung bleibt, bis der Entwickler den Umbau will. Es geht auch in Projekten mit dem Verfahren «Issues».
+
 ## Einrichten
 
 ### 1. Dokumentationsrepo
@@ -125,7 +145,7 @@ Der Kunde braucht kein eigenes Konto. Seine Einträge erscheinen unter dem Konto
 2. `main` als geschützten Branch einrichten und Pushes nur für das Konto des Entwicklers erlauben.
 3. Als ungeschützte Dateimuster `openspec/changes/**;openspec/nummer.txt` eintragen.
 
-Damit kann der Kunde erfassen, antworten und zurückziehen, aber nichts anderes ändern. Ausprobiert mit Gitea 1.27, aus dem Forgejo entstanden ist, auf Forgejo selbst noch nicht. GitHub kennt für `main` keine solche Ausnahme nach Dateien. Dort gilt: das Token nur Leuten geben, denen du das ganze Repo anvertraust, und Änderungen ausserhalb von `openspec/changes/` im Verlauf im Auge behalten.
+Damit kann der Kunde erfassen, antworten und zurückziehen, aber nichts anderes ändern. Zieht er etwas zurück, das schon ein Flag hat, wählt es der Entwickler ab. Ausprobiert mit Gitea 1.27, aus dem Forgejo entstanden ist, auf Forgejo selbst noch nicht. GitHub kennt für `main` keine solche Ausnahme nach Dateien. Dort gilt: das Token nur Leuten geben, denen du das ganze Repo anvertraust, und Änderungen ausserhalb von `openspec/changes/` im Verlauf im Auge behalten.
 
 ### 3. Claude des Kunden
 
@@ -175,7 +195,7 @@ Liegt im Dokumentationsrepo kein `openspec/kiloop.json`, arbeiten die Skills wie
 
 Umstellen: alle offenen Anforderungen abschliessen, das Token anpassen, `einrichten` ausführen. Die Nummern gehen nach den Issues weiter. Abgeschlossene Issues bleiben, wo sie sind, zählen aber nicht mehr zum Wissen.
 
-**Die kiloop-App liest bisher nur Issues.** Bis sie angepasst ist, zeigt sie bei einem umgestellten Projekt keine Anforderungen. Die Dokumentation zeigt sie weiter.
+Die kiloop-App liest beide Verfahren und erkennt selber, welches gilt.
 
 ## Links aus der kiloop-App
 
@@ -200,7 +220,7 @@ Der Skill erkennt die Texte am Anfang und am Sinn, der genaue Wortlaut darf sich
 
 Jeder Beitrag in `verlauf.md` beginnt mit einer unsichtbaren Kennzeichnung samt Zeitpunkt (UTC), zum Beispiel `<!-- kiloop:rueckfrage 2026-12-30T14:05:00Z -->`. Darauf folgen eine fette Überschrift und der Text. Bei Issues steht dieselbe Kennzeichnung ohne Zeitpunkt am Anfang jedes Kommentars.
 
-Eigene Angaben stehen in `.openspec.yaml`, je eine Zeile pro Feld, der Wert ist gültiges JSON. OpenSpec lässt Felder mit `x-` ausdrücklich zu:
+Eigene Angaben stehen in `.openspec.yaml`, je eine Zeile pro Feld, der Wert ist gültiges JSON. OpenSpec lässt Felder mit `x-` ausdrücklich zu. `x-kiloop-aufgeraeumt` kommt nur bei Zurückgezogenem dazu, sobald kein Code mehr besteht:
 
 ```yaml
 schema: spec-driven
