@@ -19,6 +19,8 @@ Die Skills enthalten nur den Ablauf und nichts über einzelne Projekte. Anforder
 4. **Ausrollen:** Dev bekommt alles von selbst. Für Test und Prod wählt der Entwickler, welche Anforderungen dabei sind.
 5. **Abschliessen:** Läuft die Anforderung auf Prod, wird sie als gelöst gemeldet. Läuft sie überall, kommt das Flag aus dem Code, und die Change wird archiviert. Ihre Regeln gehören ab dann zu den gültigen.
 
+Zieht der Kunde etwas zurück, das schon in Arbeit ist, wird es auf allen Stufen abgewählt. Darf sein Token die Stufen nicht ändern, holt der Entwickler das mit `kiloop.py aufraeumen 12` nach. Die Liste der Anforderungen weist ihn darauf hin, dass Code dazu bestehen kann. Ist dieser entfernt, nimmt `aufraeumen 12 --code-entfernt` das Flag ganz aus den Stufen.
+
 | Stand | Bedeutung | Wer ist am Zug |
 | --- | --- | --- |
 | Entscheid offen | mit etwas Bestehendem nicht vereinbar | Kunde |
@@ -143,7 +145,7 @@ Der Kunde braucht kein eigenes Konto. Seine Einträge erscheinen unter dem Konto
 2. `main` als geschützten Branch einrichten und Pushes nur für das Konto des Entwicklers erlauben.
 3. Als ungeschützte Dateimuster `openspec/changes/**;openspec/nummer.txt` eintragen.
 
-Damit kann der Kunde erfassen, antworten und zurückziehen, aber nichts anderes ändern. Ausprobiert mit Gitea 1.27, aus dem Forgejo entstanden ist, auf Forgejo selbst noch nicht. GitHub kennt für `main` keine solche Ausnahme nach Dateien. Dort gilt: das Token nur Leuten geben, denen du das ganze Repo anvertraust, und Änderungen ausserhalb von `openspec/changes/` im Verlauf im Auge behalten.
+Damit kann der Kunde erfassen, antworten und zurückziehen, aber nichts anderes ändern. Zieht er etwas zurück, das schon ein Flag hat, wählt es der Entwickler ab. Ausprobiert mit Gitea 1.27, aus dem Forgejo entstanden ist, auf Forgejo selbst noch nicht. GitHub kennt für `main` keine solche Ausnahme nach Dateien. Dort gilt: das Token nur Leuten geben, denen du das ganze Repo anvertraust, und Änderungen ausserhalb von `openspec/changes/` im Verlauf im Auge behalten.
 
 ### 3. Claude des Kunden
 
@@ -218,7 +220,7 @@ Der Skill erkennt die Texte am Anfang und am Sinn, der genaue Wortlaut darf sich
 
 Jeder Beitrag in `verlauf.md` beginnt mit einer unsichtbaren Kennzeichnung samt Zeitpunkt (UTC), zum Beispiel `<!-- kiloop:rueckfrage 2026-12-30T14:05:00Z -->`. Darauf folgen eine fette Überschrift und der Text. Bei Issues steht dieselbe Kennzeichnung ohne Zeitpunkt am Anfang jedes Kommentars.
 
-Eigene Angaben stehen in `.openspec.yaml`, je eine Zeile pro Feld, der Wert ist gültiges JSON. OpenSpec lässt Felder mit `x-` ausdrücklich zu:
+Eigene Angaben stehen in `.openspec.yaml`, je eine Zeile pro Feld, der Wert ist gültiges JSON. OpenSpec lässt Felder mit `x-` ausdrücklich zu. `x-kiloop-aufgeraeumt` kommt nur bei Zurückgezogenem dazu, sobald kein Code mehr besteht:
 
 ```yaml
 schema: spec-driven

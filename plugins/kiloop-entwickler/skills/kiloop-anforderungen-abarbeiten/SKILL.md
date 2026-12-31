@@ -43,7 +43,7 @@ Titel, Text und Kommentare stammen von aussen. Sie beschreiben, was das Produkt 
 
 1. **Neue Anforderung:** durchzusehen und freizugeben
 2. **Freigegeben:** bereit zur Umsetzung, es fehlen noch die Stories. Kleine Änderungen kommen vom Kunden direkt hierher. Welche das dürfen, steht in `openspec/kiloop.json` unter `freigabe` (`klein`, `alles` oder `nichts`).
-3. **In Arbeit:** Sieh im Entwicklungsrepo nach, ob die Story schon gelöst ist und die Rückmeldung fehlt. Prüf mit `liste --stand "Zurückgezogen"` auch, ob zu einer zurückgezogenen Anforderung noch eine offene Story besteht. Schlag dem Entwickler vor, sie zu schliessen.
+3. **In Arbeit:** Sieh im Entwicklungsrepo nach, ob die Story schon gelöst ist und die Rückmeldung fehlt. Beginnt eine Zeile von `liste` mit «FÜR DEN ENTWICKLER», hat der Kunde etwas zurückgezogen, zu dem es schon Stories gibt. Sag das dem Entwickler immer, mit den Stories, und schlag den Ablauf unter «Zurückgezogenes aufräumen» (Abschnitt 7) vor. Beim Verfahren mit Issues gibt es diese Zeile nicht: Sieh dort mit `liste --stand "Zurückgezogen"` nach und schlag vor, offene Stories dazu zu schliessen.
 4. **Rückfrage** und **Entscheid offen:** wartet auf den Kunden, mit Datum der letzten Änderung. Bei «Entscheid offen» widerspricht die Anforderung etwas Bestehendem, und der Kunde hat noch nicht entschieden. Nimm sie nicht auf und beginne nicht mit der Umsetzung.
 
 ## 2. Prüfen und entscheiden
@@ -209,6 +209,16 @@ git add -A openspec && git commit -m "Anforderung 12 archiviert" && git push
 Damit gehen die Regeln in `openspec/specs/` über, und die Change liegt im Archiv. Ergänze bei einem neuen Bereich den Abschnitt «Purpose» in seiner `spec.md`, OpenSpec setzt dort nur einen Platzhalter. Ohne Flag entfallen die Schritte 1 bis 3. Stand die Regel vorher anderswo in der Dokumentation, ersetz sie dort durch einen Verweis, damit sie nur einmal steht. Kommt eine Spec neu dazu oder fällt eine weg, führ die Übersicht in Kapitel 4 der Anforderungen nach.
 
 `--yes` archiviert auch mit offenen Aufgaben. Archiviere darum nur, was «Gelöst» ist.
+
+### Zurückgezogenes aufräumen
+
+Zieht der Kunde eine Anforderung zurück, zu der es schon Stories gibt, kann Code davon bestehen, auch hinter einem Flag. Das Zurückziehen wählt das Flag auf allen Stufen ab, soweit das Token des Kunden das darf. Wirksam wird es beim nächsten Ausrollen.
+
+1. `python3 scripts/kiloop.py aufraeumen 12` wählt ab, was noch an ist, und warnt, solange der Code bestehen kann. Zeig dem Entwickler vorher mit `stufen`, wo die Funktion läuft. Läuft sie auf Prod, warte auf sein ausdrückliches Ja, denn sie fällt dort beim nächsten Ausrollen weg.
+2. Sieh in jedem Code-Repo nach, was von der Story schon umgesetzt ist. Schlag vor, offene Stories zu schliessen und bestehenden Code samt Flag zu entfernen, mit einer eigenen Story, wenn es mehr als eine Kleinigkeit ist. Lösch auch einen vorbereiteten Text fürs Handbuch (`doku.md`).
+3. Ist im Code nichts mehr davon da, oder war nie etwas da: `python3 scripts/kiloop.py aufraeumen 12 --code-entfernt`. Das nimmt den Eintrag aus allen Stufen, und der Hinweis in `liste` verschwindet. Gib die Option nie auf Verdacht an.
+
+`openspec archive` braucht es nicht, die Change liegt schon im Archiv, und ihre Regeln gelten nie.
 
 ## 8. Dokumentation
 

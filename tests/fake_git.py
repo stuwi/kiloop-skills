@@ -28,6 +28,7 @@ def neuer_server(port=0):
         meldungen = []
         dazwischen = None  # Wird einmal vor dem nächsten Speichern aufgerufen: jemand kommt zuvor
         schreiben_erlaubt = True
+        nur_changes = False  # Token darf nur openspec/changes/ und den Zähler ändern
 
         @classmethod
         def stand(c):
@@ -80,6 +81,10 @@ def neuer_server(port=0):
                 return self.antwort({"message": "Resource not accessible"}, 403)
             if m != "GET" and not c.schreiben_erlaubt and pfad.startswith(("/git/", "/contents")):
                 return self.antwort({"message": "Resource not accessible"}, 403)
+            if c.nur_changes and m != "GET" and any(
+                    not x["path"].startswith(("openspec/changes/", "openspec/nummer.txt"))
+                    for x in d.get("files", []) + (d["tree"] if isinstance(d.get("tree"), list) else [])):
+                return self.antwort({"message": "branch is protected"}, 403)
             if pfad == "/branches/main":
                 nr = c.stand()
                 return self.antwort({"commit": {"id": nr} if c.forgejo else
