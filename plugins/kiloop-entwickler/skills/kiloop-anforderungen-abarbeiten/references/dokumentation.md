@@ -42,6 +42,8 @@ Bestimmt ein Messwert das Verhalten einer Funktion, zum Beispiel «Daten sind h�
 
 Ziele, Randbedingungen, Qualität und Begriffe kennt auch arc42. Sie stehen nur in req42, die Kapitel 1, 2, 10 und 12 von arc42 fallen darum weg. Risiken sind geteilt: fachliche in req42, technische in arc42.
 
+Aus dieser Übersicht in Kapitel 4 (`04-funktionale-anforderungen/README.md`) liest die kiloop-App die Module für ihre Liste der Specs: Jede Überschrift `## …` ist ein Modul, dazu gehören die Specs, auf die der Abschnitt verlinkt.
+
 Angelegt wird nur, was Inhalt hat. Ein leeres Kapitel ist kein Fortschritt.
 
 ### Handbuch
