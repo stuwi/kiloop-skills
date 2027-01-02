@@ -97,6 +97,7 @@ class Git:
                     daten = json.load(f)
             except (OSError, ValueError) as e:
                 raise Fehler(f"Konfiguration {config} ist nicht lesbar: {e}")
+        self.daten = daten  # dialektor.py im Skill für Kunden liest daraus seine eigenen Angaben
         adresse = (daten.get("repo") or os.environ.get("KILOOP_REPO", "")).strip()
         self.token = daten.get("token") or os.environ.get("KILOOP_TOKEN", "")
         self.ordner = (daten.get("ordner") or os.environ.get("KILOOP_ORDNER", "")).strip().strip("/")
