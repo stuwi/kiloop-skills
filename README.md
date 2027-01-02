@@ -4,7 +4,7 @@ Zwei Skills für Claude, die Kunde und Entwickler über ein gemeinsames Dokument
 
 | Skill | Plugin | Für wen | Aufgabe |
 | --- | --- | --- | --- |
-| [kiloop-anforderung-erfassen](plugins/kiloop-kunde/skills/kiloop-anforderung-erfassen/SKILL.md) | kiloop für Kunden (`kiloop-kunde`) | Kunde | Fragen zum Produkt stellen, Anforderungen per Text oder Sprache erfassen, gegen das Bestehende prüfen, Widersprüche entscheiden, offene Fragen abholen und beantworten, Stand abfragen |
+| [kiloop-anforderung-erfassen](plugins/kiloop-kunde/skills/kiloop-anforderung-erfassen/SKILL.md) | kiloop für Kunden (`kiloop-kunde`) | Kunde | Fragen zum Produkt stellen, Anforderungen per Text oder Sprache erfassen, gegen das Bestehende prüfen, Widersprüche entscheiden, offene Fragen abholen und beantworten, Stand abfragen, auf Wunsch Sitzungen über Dialektor auswerten |
 | [kiloop-anforderungen-abarbeiten](plugins/kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten/SKILL.md) | kiloop für Entwickler (`kiloop-entwickler`) | Entwickler | Anforderungen prüfen und freigeben, als Stories aufnehmen, rückfragen, Stufen zusammenstellen, gelöst melden, die Dokumentation aufbauen, nachführen und prüfen |
 
 Jede Anforderung ist eine Change nach [OpenSpec](https://openspec.dev) im Dokumentationsrepo, auf GitHub oder auf einem eigenen Server mit Forgejo. Issues gibt es nur in den Code-Repos, als Aufgaben für die Umsetzung. Was auf welcher Stufe an ist, bestimmen Feature-Flags nach [OpenFeature](https://openfeature.dev).
@@ -170,7 +170,41 @@ Damit kann der Kunde erfassen, antworten und zurückziehen, aber nichts anderes 
 
 Wo Umgebungsvariablen möglich sind, gehen auch `KILOOP_REPO`, `KILOOP_ORDNER` und `KILOOP_TOKEN`. Soll der Skill ohne Projekt in jedem Chat laufen, kann dem Paket eine `kiloop.json` mit `{"repo": "...", "ordner": "...", "token": "..."}` beiliegen. Dieses Paket nur dem einen Kunden geben und nie in ein Repo legen.
 
-### 4. Entwickler
+### 4. Sitzungen über Dialektor (freiwillig)
+
+Mit [Dialektor](https://dialektor.ch) werden auch Gespräche mit mehreren Personen auf Mundart zu Anforderungen: Claude legt die Sitzung an, ihr nehmt in Dialektor auf, ordnet die Namen zu und gebt das Transkript frei. Danach holt Claude es und geht die Anliegen mit dem Kunden durch. Ohne diese Einrichtung bleibt alles, wie es ist.
+
+1. **Schlüssel erstellen**, in Dialektor unter «Zugang für andere Anwendungen»: für ein Team auf der Teamseite, das können nur Teamadmins, für ein privates Konto unter «Mein Konto». Er ist nur beim Erstellen ganz sichtbar.
+
+   | Schlüssel | Beginnt mit | Damit geht |
+   | --- | --- | --- |
+   | Lesen und schreiben | `dialektor_rw_` | Sitzungen starten und auswerten |
+   | Nur lesen | `dialektor_ro_` | nur auswerten |
+
+2. **In den Projektanweisungen ergänzen.** Pro Claude-Projekt ist ein Team oder ein Konto verbunden:
+
+   ```text
+   Dialektor-Schlüssel: ...
+   Dialektor-Zimmer: Aula
+   ```
+
+   Das Zimmer ist freiwillig. Ohne Angabe nimmt Claude das einzige oder fragt. Mit `Dialektor-Adresse:` lässt sich eine andere Installation als `dialektor.ch` angeben.
+3. **Netzwerkzugriff auf `dialektor.ch` freigeben**, am selben Ort wie für den Git-Server: in Claude unter **Settings → Capabilities**, je nach Konto «Allowed websites» oder «Additional allowed domains». In Team- und Enterprise-Konten macht das die Verwaltung.
+4. **Ausprobieren:** in einem neuen Chat «Sitzung aufnehmen» sagen.
+
+**Wer darf aufnehmen?** Im privaten Konto nur dieses Konto. Im Team die Person, die den Schlüssel erstellt hat, und die Teamadmins. Weitere trägt man in Dialektor in der Sitzung als Sekretariat ein. Alle Anwesenden müssen mit der Aufnahme einverstanden sein.
+
+**Kosten:** Das Transkribieren kostet Credits des Teams oder Kontos in Dialektor.
+
+**Schlüssel schützen:** Wer die Projektanweisungen lesen kann, sieht ihn und kann damit alle Sitzungen des Teams oder Kontos lesen, nicht nur die aus diesem Projekt. Claude zeigt nur die eigenen. Zum Ersetzen in Dialektor einen neuen Schlüssel erstellen, in den Projektanweisungen eintragen und den alten widerrufen. Bei Verdacht zuerst widerrufen. Gestartete Sitzungen bleiben auswertbar, solange der neue Schlüssel zum selben Team oder Konto gehört.
+
+**Was wo liegt:** Aufnahme und Transkript bleiben in Dialektor. Ins Dokumentationsrepo kommen nur die Anforderungen, mit Titel, Datum und Link der Sitzung. Auswerten lassen sich nur Sitzungen, die aus diesem Claude-Projekt gestartet wurden.
+
+Wo Umgebungsvariablen möglich sind, gehen auch `DIALEKTOR_SCHLUESSEL`, `DIALEKTOR_ADRESSE` und `DIALEKTOR_ZIMMER`. In einer `kiloop.json` heissen die Felder `dialektor_schluessel`, `dialektor_adresse` und `dialektor_zimmer`.
+
+Geprüft ist das bisher nur gegen eine nachgebildete Schnittstelle, noch nicht mit einer echten Aufnahme und nicht aus der Claude-App.
+
+### 5. Entwickler
 
 In claude.ai gleich wie beim Kunden, aber mit **kiloop für Entwickler**. Das Plugin steht dann auch in Claude Code bereit. Nur in Claude Code geht es so:
 
@@ -187,7 +221,7 @@ Zum Archivieren und für die Dokumentation pro Stufe braucht es zusätzlich das 
 
 Wie die Flags in den Code kommen und was der Ablauf beim Ausrollen tun muss, steht in [feature-flags.md](plugins/kiloop-entwickler/skills/kiloop-anforderungen-abarbeiten/references/feature-flags.md).
 
-**Dieses Repo enthält nie Tokens oder Kundendaten.**
+**Dieses Repo enthält nie Tokens, Schlüssel, Kundendaten oder echte Gespräche.**
 
 ## Verfahren mit Issues
 
@@ -306,5 +340,7 @@ Geprüft mit Claude Code 2.1.358:
 ```bash
 python3 -m unittest discover tests
 ```
+
+Der Zugriff auf Dialektor steht in `dialektor.py` und liegt nur im Skill für Kunden. Die Tests bilden die Schnittstelle in `tests/fake_dialektor.py` nach.
 
 Liegt `openspec` im Pfad, prüfen die Tests die erzeugten Changes auch mit dem echten Programm.
